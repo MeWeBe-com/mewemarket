@@ -31,6 +31,22 @@ const SEARCH_TITLES: Record<string, string> = {
   school: "School Records Software: Students, Attendance & Grades",
   "music-lessons": "Free Music Teacher Software: Students, Lessons & Exams",
   volunteers: "Free Volunteer Management Software: Shifts & Hours",
+  "vet-clinic": "Free Vet Practice Software: Pets, Appointments & Vaccinations",
+  physiotherapy: "Free Physiotherapy Practice Software: Clients, Sessions & Notes",
+  "restaurant-reservations": "Free Restaurant Reservation Software: Bookings & Covers",
+  "field-service": "Free Field Service Software: Jobs, Technicians & Parts",
+  "membership-dues": "Free Membership Management Software: Members, Renewals & Dues",
+  "sports-club": "Free Sports Club Software: Players, Teams & Fixtures",
+  "pharmacy-stock": "Free Pharmacy Stock Software: Batches & Expiry Dates",
+  "recipe-costing": "Free Recipe Costing Software: Ingredients & Menu Prices",
+  "service-contracts": "Free Service Contract Software: Renewals & Visits",
+  "event-management": "Free Event Planning Software: Budgets & Attendees",
+  fundraising: "Free Fundraising Software: Appeals, Targets & Income",
+  "grant-applications": "Free Grant Tracking Software: Funders & Deadlines",
+  courses: "Free Course Management Software: Enrolments & Sessions",
+  complaints: "Free Complaints Log Software: Track & Resolve Complaints",
+  "trade-shows": "Free Trade Show Planning Software: Costs & Leads",
+  "affiliate-partners": "Free Affiliate Tracking Software: Partners & Payouts",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

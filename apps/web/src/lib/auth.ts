@@ -5,13 +5,20 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { magicLink, organization, twoFactor } from "better-auth/plugins";
-import { sendMail } from "./email";
+import { sendMail as sendMailRaw } from "./email";
+import { allowMail } from "./mail-guard";
 import { ac, roles } from "./permissions";
 
 const appUrl = process.env.APP_URL ?? "http://localhost:3000";
 import { redis as sharedRedis } from "./redis";
 
 const redis = sharedRedis;
+
+/** Account mail goes through the daily per-address and total caps (lib/mail-guard.ts); over a cap it is skipped silently. */
+const sendMail: typeof sendMailRaw = async (mail) => {
+  if (await allowMail(mail.to)) await sendMailRaw(mail);
+  else console.warn("[mail-guard] daily cap reached, account mail skipped");
+};
 
 const social: Parameters<typeof betterAuth>[0]["socialProviders"] = {};
 if (process.env.GOOGLE_CLIENT_ID)
@@ -72,6 +79,9 @@ export const auth = betterAuth({
         },
       }
     : undefined,
+  // X-Real-IP is set by nginx from Cloudflare's CF-Connecting-IP (trusted Cloudflare ranges only), so a
+  // visitor cannot fake it; X-Forwarded-For holds two entries behind Cloudflare + nginx (see lib/client-ip.ts).
+  advanced: { ipAddress: { ipAddressHeaders: ["x-real-ip"] } },
   rateLimit: {
     enabled: true,
     window: 60,

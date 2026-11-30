@@ -17,11 +17,11 @@ const ROWS: [string, (l: (typeof PLANS)[number]["limits"]) => string][] = [
   ["Users", (l) => fmt(l.users)],
   ["Apps", (l) => (l.apps < 0 ? "All apps" : fmt(l.apps))],
   ["Records", (l) => fmt(l.records)],
-  ["Automations", (l) => fmt(l.automations)],
+  // No "Automations" row: plans.ts has an automations limit, but no automation feature exists in the app yet.
 ];
 
 const FAQ = [
-  ["What counts as a user?", "Anyone you invite to your workspace. Guests (for example clients who only view their invoices) are free on paid plans."],
+  ["What counts as a user?", "Anyone in your workspace, including read-only guests such as a client who only views their invoices. Each plan shows how many users it includes."],
   ["Can I change plans later?", "Yes, upgrade or downgrade at any time. Changes are prorated automatically."],
   ["Do you offer annual billing?", "Yes. Pay yearly and get two months free."],
   ["What happens when my trial ends?", "Your workspace moves to the Free plan unless you choose a paid plan. Nothing is deleted."],
@@ -52,7 +52,8 @@ export default function PricingPage() {
                 {PLANS.map((p) => <td key={p.id} className="py-3">{get(p.limits)}</td>)}
               </tr>
             ))}
-            {["REST API and webhooks", "Two-factor sign-in", "Nightly backups"].map((f) => (
+            {/* No "REST API and webhooks" row: the app has no public API or outbound webhooks yet. */}
+            {["Two-factor sign-in", "Nightly backups"].map((f) => (
               <tr key={f} className="border-b border-[var(--border)]">
                 <td className="py-3 text-[var(--muted)]">{f}</td>
                 {PLANS.map((p) => <td key={p.id} className="py-3"><Check aria-hidden className="size-4 text-emerald-500" /><span className="sr-only">Included</span></td>)}
@@ -61,7 +62,7 @@ export default function PricingPage() {
           </tbody>
         </table>
         </div>
-        <p className="mt-3 text-xs text-[var(--muted)]">Extra users $5 per month each.</p>
+        <p className="mt-3 text-xs text-[var(--muted)]">Need more users? Move up a plan.</p>
       </section>
 
       <section id="supporter" className="mt-20 scroll-mt-24 rounded-2xl border border-rose-500/20 bg-gradient-to-br from-rose-500/[0.07] to-fuchsia-500/[0.07] p-8 sm:flex sm:items-center sm:justify-between sm:gap-8">
