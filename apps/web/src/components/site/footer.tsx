@@ -35,7 +35,7 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-[var(--border)] py-6 text-center text-xs text-[var(--muted)]">
-        <p>© {new Date().getFullYear()} MeweMarket · Part of the <a href="https://mewebe.com" className="hover:text-[var(--fg)]">MeWeBe Studio Network</a> · <CookieSettingsLink /></p>
+        <p>© {new Date().getFullYear()} MeweMarket · Part of the <a href="https://mewebe.com/network?utm_source=mewemarket&utm_medium=footer" className="hover:text-[var(--fg)]">MeWeBe Studio Network</a> · <CookieSettingsLink /></p>
         <p className="mt-2">MeWeBe Limited · Company No. 13864849 · Registered in England &amp; Wales · 167-169 Great Portland Street, Fifth Floor, London W1W 5PF</p>
       </div>
     </footer>

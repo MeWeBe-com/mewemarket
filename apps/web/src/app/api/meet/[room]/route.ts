@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import Redis from "ioredis";
+import { clientIp } from "@/lib/client-ip";
 
 // Signalling for in-page video meetings. Media flows browser to browser (WebRTC);
 // this only relays offers, answers and ICE candidates between the peers of a room.
@@ -36,7 +37,7 @@ async function listen(ch: string, fn: (raw: string) => void) {
 const MAX_PER_IP = 8, MAX_STREAMS = 2000;
 const perIp = new Map<string, number>();
 let streams = 0;
-const clientIp = (req: Request) => (req.headers.get("x-forwarded-for")?.split(",")[0] ?? req.headers.get("x-real-ip") ?? "local").trim();
+const visitorIp = (req: Request) => clientIp(req.headers) ?? "local";
 
 // Joins only while the room has space, in one step so simultaneous joins can't overfill it.
 const JOIN = `if redis.call('HLEN', KEYS[1]) >= tonumber(ARGV[3]) then return 0 end
@@ -50,7 +51,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ room: st
   if (!ROOM.test(room)) return new Response("Bad room name", { status: 400 });
   const name = (new URL(req.url).searchParams.get("name") ?? "Guest").replace(/[^\p{L}\p{N} ._'-]/gu, "").slice(0, 40) || "Guest";
 
-  const ip = clientIp(req);
+  const ip = visitorIp(req);
   if (streams >= MAX_STREAMS || (perIp.get(ip) ?? 0) >= MAX_PER_IP) return new Response("Too many open meetings", { status: 429 });
 
   // Peers expire if their stream dies without a clean leave.

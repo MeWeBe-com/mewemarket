@@ -4,6 +4,7 @@ import Redis from "ioredis";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { sendMail } from "@/lib/email";
+import { clientIp } from "@/lib/client-ip";
 
 const Input = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(100),
@@ -22,7 +23,7 @@ export async function sendContact(_prev: ContactState, form: FormData): Promise<
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check the form" };
   if (parsed.data.website) return { ok: true, error: null };
 
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const ip = clientIp(await headers());
   if (redis && ip) {
     const key = `contact:${ip}`;
     const count = await redis.incr(key);
