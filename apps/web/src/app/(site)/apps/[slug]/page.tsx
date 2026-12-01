@@ -49,6 +49,10 @@ const SEARCH_TITLES: Record<string, string> = {
   "trade-shows": "Free Trade Show Planning Software: Costs & Leads",
   contacts: "Free Simple CRM: Contacts, Companies & Deal Pipeline",
   "asset-register": "Free Asset Register Software: Equipment, Locations & Servicing",
+  "time-tracking": "Free Time Tracking Software: Hours, Projects & Billable Time",
+  "risk-register": "Free Risk Register Software: Risks, Owners & Mitigations",
+  "leave-management": "Free Leave Management Software: Requests & Absence Calendar",
+  "shift-rota": "Free Shift Rota Software: Staff Shifts, Swaps & Hours",
   "affiliate-partners": "Free Affiliate Tracking Software: Partners & Payouts",
 };
 

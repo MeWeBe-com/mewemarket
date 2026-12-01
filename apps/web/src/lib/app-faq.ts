@@ -232,4 +232,32 @@ export const APP_FAQ: Record<string, Faq[]> = {
     { q: "Does it calculate depreciation?", a: "No. You enter the current value yourself; the app totals purchase cost, current value and service costs." },
     { q: "Can I import my equipment list from a spreadsheet?", a: FROM_SPREADSHEET },
   ],
+  "time-tracking": [
+    { q: "Is this time tracking software free?", a: `Yes for small teams. ${FREE_PLAN}` },
+    { q: "What does it record?", a: "Time entries with description, project, date, start time, hours, activity (meeting, design, development, admin, support, travel, other), whether the time is billable, an amount and who did the work; projects with client, hourly rate, budget hours, deadline and a status (active, on hold, finished); and clients with contact details and a default rate." },
+    { q: "Can I see how many hours we have worked?", a: "Yes. Hours and amounts are totalled across time entries, entries appear on a calendar by date, and projects sit on a status board with budget hours totalled." },
+    { q: "Does it have a timer or create invoices?", a: "No. You type in the hours for each entry; there is no start-stop timer. You also enter the amount yourself, as it is not worked out from the hourly rate, and the app does not create invoices. You can export your time entries to CSV for invoicing." },
+    { q: "Can I import my timesheets from a spreadsheet?", a: FROM_SPREADSHEET },
+  ],
+  "risk-register": [
+    { q: "Is this risk register software free?", a: `Yes for small businesses. ${FREE_PLAN}` },
+    { q: "What does it record?", a: "Risks with title, category (financial, operational, legal, reputation, health and safety, IT and data, other), likelihood (rare, unlikely, possible, likely, almost certain), impact (minor, moderate, major, severe), owner, next review date, description and a status (identified, assessing, mitigating, accepted, closed); and mitigation actions for each risk with owner, due date, cost, notes and a done tick." },
+    { q: "Can I see which reviews and actions are due?", a: "Yes. Next review dates and mitigation due dates each appear on a calendar, risks sit on a status board, and mitigation costs are totalled. It does not send reminders for you." },
+    { q: "Does it calculate a risk score or draw a heat map?", a: "No. You choose a likelihood and an impact for each risk, but the app does not multiply them into a score or draw a risk matrix." },
+    { q: "Can I import my risks from a spreadsheet?", a: FROM_SPREADSHEET },
+  ],
+  "leave-management": [
+    { q: "Is this leave management software free?", a: `Yes for small teams. ${FREE_PLAN}` },
+    { q: "What does it record?", a: "Employees with e-mail, department, manager, yearly allowance in days, start date and status; the leave types you set up, such as annual, sick or unpaid, each marked paid or not, whether it needs approval and its default days per year; leave requests with start and end date, number of days, half day, reason, who approved it and a status (requested, approved, rejected, cancelled); and public holidays by region." },
+    { q: "Can I see who is away?", a: "Yes. Leave requests appear on a calendar by start date, and public holidays have their own calendar. Requests sit on a board, so you can move each one from requested to approved or rejected." },
+    { q: "Does it work out leave balances or connect to payroll?", a: "No. You enter the number of days on each request, and allowances and days requested are totalled, but the app does not work out each person's remaining balance. It does not connect to payroll or e-mail managers about new requests." },
+    { q: "Can I import my staff list from a spreadsheet?", a: FROM_SPREADSHEET },
+  ],
+  "shift-rota": [
+    { q: "Is this shift rota software free?", a: `Yes for small teams. ${FREE_PLAN}` },
+    { q: "What does it record?", a: "Staff with role (manager, supervisor, team member, trainee), phone, contracted hours, hourly rate and status; shifts with date, start and end time, location and a status (draft, published, worked, missed); and swap requests with the shift, who asked, who will cover, the reason and a status (requested, approved, declined)." },
+    { q: "Does it add up the hours?", a: "Yes. Each shift's hours are worked out from its start and end time, and scheduled hours are totalled. Shifts appear on a calendar and on a status board." },
+    { q: "Does it do payroll or let staff clock in?", a: "No. Staff have an hourly rate, but the app does not work out pay or run payroll, and there is no clock-in; you mark each shift as worked or missed. It does not text or e-mail staff their shifts." },
+    { q: "Can I import my staff list from a spreadsheet?", a: FROM_SPREADSHEET },
+  ],
 };
