@@ -107,8 +107,9 @@ export const auth = betterAuth({
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) =>
       sendMail({
-        to: user.email, subject: "Verify your email", heading: `Welcome, ${user.name.split(" ")[0]}`,
-        body: "Confirm your email address to finish setting up your MeweMarket account.",
+        // Fixed wording: nothing the sign-up form collected (e.g. the name) is repeated in the email.
+        to: user.email, subject: "Confirm your email for MeweMarket", heading: "Confirm your email address",
+        body: "Confirm your email address to finish setting up your MeweMarket account. If you didn't sign up, you can ignore this email.",
         cta: { label: "Verify email", url },
       }),
   },
@@ -124,10 +125,12 @@ export const auth = betterAuth({
         const n = (await currentPlan(ws.id)).limits.users;
         return n < 0 ? 100_000 : n;
       },
-      sendInvitationEmail: async ({ id, email, inviter, organization: ws }) =>
+      sendInvitationEmail: async ({ id, email }) =>
         sendMail({
-          to: email, subject: `${inviter.user.name} invited you to ${ws.name}`, heading: `Join ${ws.name} on MeweMarket`,
-          body: `${inviter.user.name} invited you to collaborate in the ${ws.name} workspace.`,
+          // Fixed wording: the inviter's name and the workspace name are typed by users, so they are not put in the
+          // email (it would let anyone send our domain's mail with their own text). The invite page shows them after sign-in.
+          to: email, subject: "You're invited to a workspace on MeweMarket", heading: "You're invited to a MeweMarket workspace",
+          body: "Someone has invited you to join their workspace on MeweMarket. Open the invitation to see who invited you and to accept it. If you weren't expecting this, you can ignore this email.",
           cta: { label: "Accept invitation", url: `${appUrl}/invite/${id}` },
         }),
       organizationHooks: {

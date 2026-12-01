@@ -36,12 +36,12 @@ export async function sendContact(_prev: ContactState, form: FormData): Promise<
   if (process.env.CONTACT_INBOX) {
     await sendMail({
       to: process.env.CONTACT_INBOX,
+      // To our own inbox; plain text, escaped by sendMail's renderer.
       subject: `[Contact · ${data.topic}] ${data.name}`,
       heading: `New ${data.topic} message`,
-      body: `<strong>${escape(data.name)}</strong> &lt;${escape(data.email)}&gt;<br><br>${escape(data.message).replace(/\n/g, "<br>")}`,
+      body: `${data.name} <${data.email}>\n\n${data.message}`,
     }).catch((e) => console.error("[contact] notify failed", e));
   }
   return { ok: true, error: null };
 }
 
-const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
