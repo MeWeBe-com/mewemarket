@@ -1,6 +1,7 @@
 // Stripe TEST-MODE helper for the deploy workflow ("stripe-test" task). Refuses to run with a live key.
 //   node infra/stripe-test.mjs verify <email>   mark a test sign-up's e-mail as verified
-//   node infra/stripe-test.mjs report <slug>    show the workspace's subscription and recent stripe_events
+//   node infra/stripe-test.mjs report <slug>    show the workspace's subscription and recent stripe_events (read-only; any key)
+//   node infra/stripe-test.mjs events           recent stripe_events + subscriptions linked to Stripe (read-only; any key)
 //   node infra/stripe-test.mjs event <slug>     send one test event: update the workspace's test subscription
 //                                              in Stripe (-> customer.subscription.updated to the webhook)
 // Run from the app folder; reads .env itself so no secret is on a command line.
@@ -13,7 +14,10 @@ for (const raw of readFileSync(".env", "utf8").split(/\r?\n/)) {
   if (m) env[m[1]] = m[2].trim().replace(/^(["'])(.*)\1$/, "$2");
 }
 const key = env.STRIPE_SECRET_KEY ?? "";
-if (!/^(sk|rk)_test_/.test(key)) {
+// `report` only reads MeweMarket's own database (no Stripe call, no change), so it also runs with a live key,
+// e.g. to confirm a real checkout reached the webhook. Everything else is test mode only.
+const readOnly = process.argv[2] === "report" || process.argv[2] === "events";
+if (!readOnly && !/^(sk|rk)_test_/.test(key)) {
   // Only the kind of key is printed, never the key.
   const kind = key ? (key.match(/^[a-z]+_(test|live)_/)?.[0] ?? `unrecognised (${key.length} chars)`) : "not set";
   console.error(`Refusing: STRIPE_SECRET_KEY is not a test-mode key (it is ${kind}).`);
@@ -24,7 +28,7 @@ const req = createRequire(new URL("../apps/web/package.json", import.meta.url));
 const postgres = req("postgres");
 const Stripe = req("stripe");
 const sql = postgres(env.DATABASE_URL, { max: 1 });
-const stripe = new Stripe(key);
+const stripe = readOnly ? null : new Stripe(key);
 const [cmd, arg] = process.argv.slice(2);
 
 async function sub(slug) {
@@ -40,6 +44,11 @@ try {
     if (!/^stripe-test[^@]*@mewemarket\.com$/.test(arg ?? "")) throw new Error("Only stripe-test…@mewemarket.com addresses can be verified here.");
     const r = await sql`update users set email_verified = true where email = ${arg} returning email`;
     console.log(r.length ? `verified ${arg}` : `no user ${arg}`);
+  } else if (cmd === "events") {
+    // Recent webhook events and paid subscriptions (ids and statuses only; no customer details).
+    console.log("stripe_events:", await events());
+    console.log("subscriptions with Stripe:", await sql`select w.slug, s.plan_id, s.status, s.trial_ends_at, s.updated_at
+      from subscriptions s join workspaces w on w.id = s.workspace_id where s.stripe_subscription_id is not null order by s.updated_at desc limit 10`);
   } else if (cmd === "report") {
     console.log("subscription:", await sub(arg));
     console.log("stripe_events:", await events());
@@ -61,7 +70,7 @@ try {
     void before;
     if (!row) process.exitCode = 1;
   } else {
-    throw new Error("usage: verify <email> | report <slug> | event <slug>");
+    throw new Error("usage: verify <email> | report <slug> | events | event <slug>");
   }
 } catch (e) {
   console.error(e.message); process.exitCode = 1;
