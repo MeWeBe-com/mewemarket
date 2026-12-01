@@ -12,6 +12,7 @@ const NAV = [
   ["/admin/companies", "Companies"],
   ["/admin/users", "Users"],
   ["/admin/messages", "Messages"],
+  ["/admin/stripe-test", "Stripe test"],
 ] as const;
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
