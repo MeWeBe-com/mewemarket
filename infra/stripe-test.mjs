@@ -24,9 +24,9 @@ if (!readOnly && !/^(sk|rk)_test_/.test(key)) {
   process.exit(1);
 }
 
-const req = createRequire(new URL("../apps/web/package.json", import.meta.url));
-const postgres = req("postgres");
-const Stripe = req("stripe");
+// pnpm keeps each package's dependencies in its own folder: postgres belongs to packages/db, stripe to apps/web.
+const postgres = createRequire(new URL("../packages/db/package.json", import.meta.url))("postgres");
+const Stripe = createRequire(new URL("../apps/web/package.json", import.meta.url))("stripe");
 const sql = postgres(env.DATABASE_URL, { max: 1 });
 const stripe = readOnly ? null : new Stripe(key);
 const [cmd, arg] = process.argv.slice(2);
