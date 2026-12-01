@@ -1,7 +1,9 @@
 import { canonical } from "@/lib/canonical";
 import { CATEGORIES, getCategory, listCatalogApps } from "@mewe/core";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CATEGORY_FREE_LINE, CATEGORY_INTRO } from "@/lib/category-intro";
 import { CategoryIcon, tone } from "@/components/app-icon";
 import { CatalogBrowser } from "@/components/site/catalog-browser";
 import { PageHero } from "@/components/site/page-hero";
@@ -11,7 +13,13 @@ export const generateStaticParams = () => CATEGORIES.map((c) => ({ slug: c.slug 
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const c = getCategory((await params).slug);
-  return c ? { alternates: canonical(`/apps/category/${c.slug}`), title: `${c.name} apps`, description: `${c.blurb} Browse ${c.name.toLowerCase()} apps on MeweMarket.` } : {};
+  if (!c) return {};
+  const intro = CATEGORY_INTRO[c.slug];
+  return {
+    alternates: canonical(`/apps/category/${c.slug}`),
+    title: intro ? { absolute: `${intro.title} | MeweMarket` } : `${c.name} apps`,
+    description: intro ? intro.intro.slice(0, 300) : `${c.blurb} Browse ${c.name.toLowerCase()} apps on MeweMarket.`,
+  };
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -20,9 +28,35 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   if (!category) notFound();
   const apps = await listCatalogApps(slug);
   const t = tone(slug);
+  const intro = CATEGORY_INTRO[slug];
+  const picks = intro ? intro.picks.map((p) => apps.find((a) => a.slug === p)).filter((a): a is NonNullable<typeof a> => !!a) : [];
   return (
     <>
       <PageHero tint={t.from} eyebrow={<><CategoryIcon category={slug} className="size-4" />{apps.length} apps</>} title={`${category.name} apps`} intro={category.blurb} />
+      {intro && (
+        <section className="mx-auto max-w-6xl px-4 pt-12">
+          <p className="max-w-3xl text-lg leading-relaxed">{intro.intro}</p>
+          {picks.length > 0 && (
+            <>
+              <h2 className="mt-8 text-xl font-bold">Popular {category.name.toLowerCase()} apps</h2>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {picks.map((a) => (
+                  <li key={a.slug}>
+                    <Link href={`/apps/${a.slug}`} className="surface block h-full p-4 hover:shadow-[var(--shadow-lg)]">
+                      <span className="font-semibold">{a.name}</span>
+                      <span className="mt-1 block text-sm text-[var(--muted)]">{a.tagline}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p className="mt-6 text-sm text-[var(--muted)]">
+            {CATEGORY_FREE_LINE}{" "}
+            <Link href={`/pricing?from=category-${slug}`} className="font-semibold text-accent hover:underline">Compare the plans</Link>
+          </p>
+        </section>
+      )}
       <div className="mx-auto max-w-6xl px-4 py-12"><CatalogBrowser apps={apps} active={slug} /></div>
     </>
   );

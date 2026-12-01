@@ -46,6 +46,8 @@ const SEARCH_TITLES: Record<string, string> = {
   courses: "Free Course Management Software: Enrolments & Sessions",
   complaints: "Free Complaints Log Software: Track & Resolve Complaints",
   "trade-shows": "Free Trade Show Planning Software: Costs & Leads",
+  contacts: "Free Simple CRM: Contacts, Companies & Deal Pipeline",
+  "asset-register": "Free Asset Register Software: Equipment, Locations & Servicing",
   "affiliate-partners": "Free Affiliate Tracking Software: Partners & Payouts",
 };
 

@@ -218,4 +218,18 @@ export const APP_FAQ: Record<string, Faq[]> = {
     { q: "Does it pay affiliates?", a: "No. It records payouts you have made and totals referred revenue, commission and payouts, so you can see what is owed. Payments are made outside the app." },
     { q: "Can I import my partner list from a spreadsheet?", a: FROM_SPREADSHEET },
   ],
+  contacts: [
+    { q: "Is this simple CRM free?", a: `Yes for small teams. ${FREE_PLAN}` },
+    { q: "What does Contacts & Deals keep track of?", a: "Contacts with e-mail, phone, company, job title and status (lead, customer, partner, inactive); companies with website, industry, city, country and size; deals with value, owner, expected close date and a stage from lead to qualified, proposal, negotiation, won or lost; and activities (calls, meetings, e-mails, tasks) with a due date and a done tick." },
+    { q: "Can I see my sales pipeline?", a: "Yes. Deals sit on a board you drag between stages, the value of the pipeline is totalled, and expected close dates and activity due dates each appear on a calendar." },
+    { q: "Does it send e-mails or connect to my inbox?", a: "No. You log calls, meetings and e-mails as activities; it does not send e-mail, sync an inbox or dial calls for you." },
+    { q: "Can I import my contacts from a spreadsheet?", a: FROM_SPREADSHEET },
+  ],
+  "asset-register": [
+    { q: "Is this asset register software free?", a: `Yes for small businesses. ${FREE_PLAN}` },
+    { q: "What does it record?", a: "Each asset with name, asset tag, category (IT equipment, furniture, vehicle, tools, machinery, other), serial number, location, who it is assigned to, purchase date and cost, current value and warranty end date; your locations with address and contact person; and service records with date, type (inspection, repair, upgrade, cleaning), cost, who did it and when the next one is due." },
+    { q: "Will I know when a warranty or service is due?", a: "Warranty end dates and next service dates each appear on a calendar. It does not send reminders for you." },
+    { q: "Does it calculate depreciation?", a: "No. You enter the current value yourself; the app totals purchase cost, current value and service costs." },
+    { q: "Can I import my equipment list from a spreadsheet?", a: FROM_SPREADSHEET },
+  ],
 };
