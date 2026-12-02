@@ -2,7 +2,7 @@
 import { PLANS, canManageWorkspace, getSubscription, setStripeCustomer } from "@mewe/core";
 import { redirect } from "next/navigation";
 import { requireWorkspace } from "@/lib/session";
-import { stripe } from "@/lib/stripe";
+import { portalConfiguration, stripe } from "@/lib/stripe";
 
 const appUrl = process.env.APP_URL ?? "http://localhost:3000";
 
@@ -56,6 +56,10 @@ export async function portalAction(slug: string) {
   const { workspace, stripe } = await owner(slug);
   const sub = await getSubscription(workspace.id);
   if (!sub?.sub.stripeCustomerId) redirect(`/${slug}/billing`);
-  const portal = await stripe.billingPortal.sessions.create({ customer: sub.sub.stripeCustomerId, return_url: `${appUrl}/${slug}/billing` });
+  const portal = await stripe.billingPortal.sessions.create({
+    customer: sub.sub.stripeCustomerId,
+    return_url: `${appUrl}/${slug}/billing`,
+    ...(portalConfiguration ? { configuration: portalConfiguration } : {}),
+  });
   redirect(portal.url);
 }

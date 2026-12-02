@@ -1,12 +1,12 @@
 import { sql } from "@mewe/db";
 import { Alert, Button } from "@/components/ui";
-import { stripe } from "@/lib/stripe";
+import { portalConfiguration, stripe } from "@/lib/stripe";
 import { Table } from "../table";
-import { refundLiveTestPayment, startLiveTestPayment } from "./actions";
+import { openTestBillingPortal, refundLiveTestPayment, startLiveTestPayment } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-type Search = { paid?: string; cancelled?: string; refunded?: string; error?: string };
+type Search = { paid?: string; cancelled?: string; refunded?: string; error?: string; portal?: string };
 
 export default async function StripeTestPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
@@ -61,6 +61,17 @@ export default async function StripeTestPage({ searchParams }: { searchParams: P
       {mode !== "off" && (
         <form action={startLiveTestPayment}><Button>Pay $1.00 {mode === "live" ? "(live)" : "(test)"} with Stripe</Button></form>
       )}
+      <section className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-5 text-sm">
+        <h2 className="font-bold">Billing portal (Manage billing)</h2>
+        <p>
+          Portal configuration: <b>{portalConfiguration ?? "not set (Stripe's shared default portal is used)"}</b>
+          {sp.portal && " · back from the portal"}
+        </p>
+        <p className="text-[var(--muted)]">Opens the branded portal for a dedicated test customer (no card, no subscription, no charge) so you can check it shows MeweMarket&apos;s name, terms and privacy links.</p>
+        {mode !== "off" && portalConfiguration && (
+          <form action={openTestBillingPortal}><Button variant="secondary">Open billing portal (test)</Button></form>
+        )}
+      </section>
       <section>
         <h2 className="mb-3 font-bold">Latest Stripe webhook events received</h2>
         <Table head={["Event", "Type", "Received (UTC)"]} rows={events.map((e) => [
