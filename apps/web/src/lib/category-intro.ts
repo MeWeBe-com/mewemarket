@@ -1,8 +1,9 @@
 // Intros for the category pages search visitors land on most (/apps/category/business, legal, hr,
 // customer-service, sales: top landings 28-29 Nov 2026; healthcare, hospitality, community, finance,
-// education added 1 Dec 2026). Every sentence must match the apps' live
-// definitions in packages/core/src/apps/*.ts. `picks` are catalog (non-hosted) apps only, so the Free
-// plan line is true for each of them. Do not add claims about features the apps do not have.
+// education added 1 Dec 2026; logistics, application, property, marketing added 2 Dec 2026). No intro for
+// developer (free browser tools only, so the Free plan line does not fit) or ai (one catalog app, one hosted).
+// Every sentence must match the apps' live definitions in packages/core/src/apps/*.ts. `picks` are catalog
+// (non-hosted) apps only, so the Free plan line is true for each of them. Do not add claims about features the apps do not have.
 
 export type CategoryIntro = { title: string; intro: string; picks: string[] };
 
@@ -58,5 +59,25 @@ export const CATEGORY_INTRO: Record<string, CategoryIntro> = {
     title: "Free Education Apps: Courses, Students, Attendance & Lessons",
     intro: "Records for schools, tutors and training providers: courses with enrolments and sessions, student attendance and grades, tutoring lessons and packages, library loans with due dates, exam timetables with rooms and candidate entries, driving lessons and test dates, and music lessons with grade exams. You or your office enter lessons and enrolments; students and parents do not get a booking or payment page.",
     picks: ["courses", "school", "tutoring", "library-loans", "exam-scheduler", "driving-school"],
+  },
+  logistics: {
+    title: "Free Logistics Apps: Inventory, Shipments, Delivery Routes & Fleet",
+    intro: "Records for moving and storing stock: products with stock and reorder levels, suppliers, and purchase and sales orders; shipments with carrier, tracking number and costs; delivery routes by driver and day with each stop marked delivered or failed; company vehicles with fuel, servicing and insurance dates; warehouse zones and bins with stock moves; freight quotes from several carriers; customer returns; and supplier scorecards. You enter tracking numbers and statuses yourself: the apps do not connect to carriers, plan routes on a map or place orders for you.",
+    picks: ["inventory", "shipments", "delivery-routes", "fleet-vehicles", "warehouse-bins", "freight-quotes"],
+  },
+  application: {
+    title: "Free Productivity Apps for Teams: Notes, Wiki, Bug Tracker & Bookmarks",
+    intro: "Everyday tools for a team's own work: notes filed into notebooks, with pinned notes and reminder dates on a calendar; a team wiki with spaces and pages marked draft or published; a bug tracker with severity, components and releases; shared bookmarks in collections; a habit tracker with daily check-ins; and a reading list of books and articles with ratings and takeaways. Reminder dates show on a calendar; the apps do not send notifications.",
+    picks: ["notes", "wiki", "bug-tracker", "bookmarks", "habit-tracker", "reading-list"],
+  },
+  property: {
+    title: "Free Property Management Apps: Tenants, Leases, Rent & Repairs",
+    intro: "Records for landlords, letting agents and property managers: properties, units, tenants and leases with rent, deposit and end dates; rent charges and payments on a board of paid, part paid and late; repair requests with contractors and job costs; listings for sale or rent with enquiries and offers; viewings with feedback from each visit; room-by-room inspections; and utility meter readings and bills. The apps record the rent you have received; they do not collect rent online, and tenants do not get a portal.",
+    picks: ["tenants-leases", "rent-collection", "maintenance-requests", "property-listings", "property-viewings", "property-inspections"],
+  },
+  marketing: {
+    title: "Free Marketing Apps: Campaigns, Content Calendar, Social Posts & Events",
+    intro: "Planning records for small marketing teams: campaigns with channel, budget, spend and results such as leads and revenue; a content calendar that moves blog posts, videos and newsletters from idea to published; a social media calendar of posts by channel with likes and shares; events with venues, budgets and attendees; mailing lists with subscribers and consent dates; SEO keywords mapped to pages with ranking checks; and influencer outreach. You plan and record the work here: the apps do not publish posts, send e-mails or pull figures from ad or analytics accounts.",
+    picks: ["campaigns", "content-calendar", "social-media-calendar", "event-management", "mailing-lists", "seo-keywords"],
   },
 };
