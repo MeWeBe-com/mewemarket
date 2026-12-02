@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { requireSuperadmin } from "@/lib/admin";
-import { stripe } from "@/lib/stripe";
+import { portalConfiguration, stripe } from "@/lib/stripe";
 
 const appUrl = process.env.APP_URL ?? "http://localhost:3000";
 
@@ -24,6 +24,25 @@ export async function startLiveTestPayment() {
     cancel_url: `${appUrl}/admin/stripe-test?cancelled=1`,
   });
   redirect(session.url!);
+}
+
+/**
+ * Opens MeweMarket's branded billing portal for one dedicated test customer (no card, no subscription, no
+ * charge), reused across runs via its metadata, so a super admin can check the portal's name and links.
+ */
+export async function openTestBillingPortal() {
+  const { user } = await requireSuperadmin();
+  if (!stripe) redirect("/admin/stripe-test?error=Stripe+is+not+configured");
+  if (!portalConfiguration) redirect("/admin/stripe-test?error=STRIPE_PORTAL_CONFIGURATION+is+not+set");
+  const found = await stripe.customers.search({ query: 'metadata["purpose"]:"portal-test"', limit: 1 });
+  const customer = found.data[0]
+    ?? (await stripe.customers.create({ name: "MeweMarket portal test", email: user.email, metadata: { purpose: "portal-test" } }));
+  const portal = await stripe.billingPortal.sessions.create({
+    customer: customer.id,
+    configuration: portalConfiguration,
+    return_url: `${appUrl}/admin/stripe-test?portal=1`,
+  });
+  redirect(portal.url);
 }
 
 /** Refunds a test payment in full. Only sessions this page created (metadata purpose) can be refunded here. */
