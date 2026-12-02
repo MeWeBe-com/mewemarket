@@ -9,5 +9,6 @@ export const billingEnabled = stripe !== null;
  * return page, cancel-at-period-end and plan switching limited to MeweMarket's plans. Without it Stripe uses
  * the account's shared default portal.
  */
-const portalConfig = process.env.STRIPE_PORTAL_CONFIGURATION?.trim();
+// Either name works (STRIPE_PORTAL_CONFIGURATION_ID is the name used in MeWeBe's shared payment notes).
+const portalConfig = (process.env.STRIPE_PORTAL_CONFIGURATION || process.env.STRIPE_PORTAL_CONFIGURATION_ID)?.trim();
 export const portalConfiguration = portalConfig && /^bpc_[A-Za-z0-9]+$/.test(portalConfig) ? portalConfig : undefined;

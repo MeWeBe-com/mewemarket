@@ -5,7 +5,7 @@ import { CookieSettingsLink } from "./consent";
 
 const COLS = [
   { title: "Product", links: [["/apps", "All apps"], ["/tools", "Free tools"], ["/pricing", "Pricing"]] },
-  { title: "Company", links: [["/about", "About"], ["/contact", "Contact & support"], ["https://mewebe.com", "MeWeBe Studio Network"], ["/pricing#supporter", "Become a supporter"]] },
+  { title: "Company", links: [["/about", "About"], ["/contact", "Contact & support"], ["https://mewebe.com", "MeWeBe Studio Network"], ["/pricing#supporter", "Supporter plan (soon)"]] },
   { title: "Legal", links: [["/terms", "Terms of service"], ["/privacy", "Privacy policy"], ["/cookies", "Cookie policy"]] },
 ] as const;
 

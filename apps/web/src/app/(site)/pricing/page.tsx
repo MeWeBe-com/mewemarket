@@ -67,13 +67,13 @@ export default function PricingPage() {
 
       <section id="supporter" className="mt-20 scroll-mt-24 rounded-2xl border border-rose-500/20 bg-gradient-to-br from-rose-500/[0.07] to-fuchsia-500/[0.07] p-8 sm:flex sm:items-center sm:justify-between sm:gap-8">
         <div>
-          <p className="inline-flex items-center gap-2 font-semibold"><Heart className="size-4 text-rose-500" /> Supporter · $1 per month</p>
+          <p className="inline-flex items-center gap-2 font-semibold"><Heart className="size-4 text-rose-500" /> Supporter · $1 per month (opening soon)</p>
           <p className="mt-2 max-w-xl text-sm text-[var(--muted)]">
-            Not ready for a workspace? Support MeweMarket and the open-source projects in our catalogue, and get a supporter badge plus early access to new apps.
+            Not ready for a workspace? Soon you'll be able to support MeweMarket and the open-source projects in our catalogue for $1 a month, with a supporter badge and early access to new apps. Payments for it aren't open yet.
           </p>
         </div>
         <Link href="/sign-up?plan=supporter" className="mt-6 inline-flex shrink-0 rounded-xl border border-[var(--border)] bg-[var(--card)] px-5 py-2.5 font-semibold shadow-[var(--shadow-sm)] hover:border-rose-400 sm:mt-0">
-          Become a supporter
+          Create a free account
         </Link>
       </section>
 
