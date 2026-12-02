@@ -138,6 +138,10 @@ jobs:
           ssh production "APP_DIR='$APP_DIR' HEALTH_URL='$HEALTH_URL' bash -s" <<'SH'
           set -euo pipefail
           cd "$APP_DIR"
+          # .env files hold the DB password and Stripe keys: never readable by other accounts on cp2. Hand edits
+          # can save them 664, so every deploy puts them back to 640 (the nightly backup job does the same).
+          for f in .env apps/web/.env apps/worker/.env; do [ -f "$f" ] && [ -O "$f" ] && chmod 640 "$f"; done
+          echo "==> .env permissions: $(stat -c '%a %U:%G %n' .env apps/web/.env 2>/dev/null | tr '\n' ' ')"
           set -a; . ./.env; set +a
           export NODE_ENV=production
           # Serve on the port nginx already proxies mewemarket.com to (Hestia config), unless .env sets WEB_PORT.
@@ -308,6 +312,7 @@ jobs:
           ssh production "APP_DIR='$APP_DIR' bash -s" <<'SH'
           set +e
           cd "${APP_DIR:-/srv/mewemarket/current}" 2>/dev/null && echo "app folder: $PWD"
+          echo ".env permissions (want 640 or 600): $(stat -c '%a %U:%G %n' .env apps/web/.env 2>/dev/null | tr '\n' ' ')"
           pm2 status
           [ -f "$PWD/.env" ] && set -a && . ./.env && set +a
           WEB_PORT=${WEB_PORT:-$(grep -rhsoE 'proxy_pass +http://127\.0\.0\.1:[0-9]+' "$HOME"/conf/web/mewemarket.com/ | grep -oE '[0-9]+$' | head -1)}
