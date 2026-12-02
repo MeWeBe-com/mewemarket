@@ -9,6 +9,10 @@ set -eo pipefail
 umask 077
 cd ~/web/mewemarket.com/private
 
+# The app's .env files hold the DB password and Stripe keys. A hand edit can save them world-readable (664);
+# put them back to 640 every night so that never lasts longer than a day (deploys do the same).
+for f in app/.env app/apps/web/.env app/apps/worker/.env; do [ -f "$f" ] && [ -O "$f" ] && chmod 640 "$f"; done
+
 PGPASSFILE=$(mktemp "${TMPDIR:-/tmp}/mewe-pgpass.XXXXXX")
 export PGPASSFILE
 trap 'rm -f "$PGPASSFILE"' EXIT
