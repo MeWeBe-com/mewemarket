@@ -16,7 +16,7 @@ for (const raw of readFileSync(".env", "utf8").split(/\r?\n/)) {
 const key = env.STRIPE_SECRET_KEY ?? "";
 // `report` only reads MeweMarket's own database (no Stripe call, no change), so it also runs with a live key,
 // e.g. to confirm a real checkout reached the webhook. Everything else is test mode only.
-const readOnly = process.argv[2] === "report" || process.argv[2] === "events";
+const readOnly = ["report", "events", "portal"].includes(process.argv[2]);
 if (!readOnly && !/^(sk|rk)_test_/.test(key)) {
   // Only the kind of key is printed, never the key.
   const kind = key ? (key.match(/^[a-z]+_(test|live)_/)?.[0] ?? `unrecognised (${key.length} chars)`) : "not set";
@@ -28,7 +28,8 @@ if (!readOnly && !/^(sk|rk)_test_/.test(key)) {
 const postgres = createRequire(new URL("../packages/db/package.json", import.meta.url))("postgres");
 const Stripe = createRequire(new URL("../apps/web/package.json", import.meta.url))("stripe");
 const sql = postgres(env.DATABASE_URL, { max: 1 });
-const stripe = readOnly ? null : new Stripe(key);
+// Read-only commands only GET from Stripe (portal); nothing is created or changed.
+const stripe = key ? new Stripe(key) : null;
 const [cmd, arg] = process.argv.slice(2);
 
 async function sub(slug) {
@@ -44,6 +45,21 @@ try {
     if (!/^stripe-test[^@]*@mewemarket\.com$/.test(arg ?? "")) throw new Error("Only stripe-test…@mewemarket.com addresses can be verified here.");
     const r = await sql`update users set email_verified = true where email = ${arg} returning email`;
     console.log(r.length ? `verified ${arg}` : `no user ${arg}`);
+  } else if (cmd === "portal") {
+    // Which products/prices the site's portal configuration lets customers switch between (read-only GETs).
+    const id = (env.STRIPE_PORTAL_CONFIGURATION || env.STRIPE_PORTAL_CONFIGURATION_ID || "").trim();
+    if (!id) throw new Error("No portal configuration in .env");
+    const c = await stripe.billingPortal.configurations.retrieve(id);
+    const su = c.features.subscription_update;
+    console.log({ id: c.id, active: c.active, name: c.name, headline: c.business_profile?.headline, return_url: c.default_return_url,
+      cancel: c.features.subscription_cancel?.mode, switching_enabled: su?.enabled, proration: su?.proration_behavior });
+    for (const p of su?.products ?? []) {
+      const prod = await stripe.products.retrieve(p.product);
+      for (const priceId of p.prices) {
+        const pr = await stripe.prices.retrieve(priceId);
+        console.log(`  ${prod.name} | ${pr.id} | ${pr.currency} ${(pr.unit_amount ?? 0) / 100} / ${pr.recurring?.interval} | lookup_key=${pr.lookup_key ?? "-"} | active=${pr.active}`);
+      }
+    }
   } else if (cmd === "events") {
     // Recent webhook events and paid subscriptions (ids and statuses only; no customer details).
     console.log("stripe_events:", await events());
