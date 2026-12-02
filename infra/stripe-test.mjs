@@ -50,7 +50,8 @@ try {
     // Which products/prices the site's portal configuration lets customers switch between (read-only GETs).
     const id = (env.STRIPE_PORTAL_CONFIGURATION || env.STRIPE_PORTAL_CONFIGURATION_ID || "").trim();
     if (!id) throw new Error("No portal configuration in .env");
-    const c = await stripe.billingPortal.configurations.retrieve(id);
+    // Newer API versions only return the product list when it is expanded.
+    const c = await stripe.billingPortal.configurations.retrieve(id, { expand: ["features.subscription_update.products"] });
     const su = c.features.subscription_update;
     console.log({ id: c.id, active: c.active, name: c.name, headline: c.business_profile?.headline, return_url: c.default_return_url,
       cancel: c.features.subscription_cancel?.mode, switching_enabled: su?.enabled, proration: su?.proration_behavior });
