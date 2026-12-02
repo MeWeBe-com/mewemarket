@@ -32,7 +32,7 @@ on:
           - capabilities       # read-only: what the server offers for running the hosted apps without Docker
           - backup-install     # install infra/backup-db.sh next to the app folder and run one test dump
           - rotate-db-password # new random Postgres password, written to .env, app reloaded; rolls back on failure
-          - stripe-test        # infra/stripe-test.mjs <arg>: report <slug> | events (read-only, any key); verify <email> | event <slug> (test mode only)
+          - stripe-test        # infra/stripe-test.mjs <arg>: report <slug> | events | portal (read-only, any key); setup-prices (MeweMarket's stored prices + portal); verify <email> | event <slug> (test mode only)
           - hosted-setup       # infra/hosted-setup.sh (platform accounts of the hosted apps; safe to repeat)
           - egress-firewall    # infra/egress-firewall.sh --install (needs sudo, see docs)
           - disk-cap-plan      # infra/disk-cap.sh dry run: shows what the 150 GB cap would do

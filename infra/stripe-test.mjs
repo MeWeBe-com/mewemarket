@@ -16,7 +16,8 @@ for (const raw of readFileSync(".env", "utf8").split(/\r?\n/)) {
 const key = env.STRIPE_SECRET_KEY ?? "";
 // `report` only reads MeweMarket's own database (no Stripe call, no change), so it also runs with a live key,
 // e.g. to confirm a real checkout reached the webhook. Everything else is test mode only.
-const readOnly = ["report", "events", "portal"].includes(process.argv[2]);
+// setup-prices writes to Stripe on purpose (live included): it is the one-off MeweMarket price setup.
+const readOnly = ["report", "events", "portal", "setup-prices"].includes(process.argv[2]);
 if (!readOnly && !/^(sk|rk)_test_/.test(key)) {
   // Only the kind of key is printed, never the key.
   const kind = key ? (key.match(/^[a-z]+_(test|live)_/)?.[0] ?? `unrecognised (${key.length} chars)`) : "not set";
@@ -60,6 +61,49 @@ try {
         console.log(`  ${prod.name} | ${pr.id} | ${pr.currency} ${(pr.unit_amount ?? 0) / 100} / ${pr.recurring?.interval} | lookup_key=${pr.lookup_key ?? "-"} | active=${pr.active}`);
       }
     }
+  } else if (cmd === "setup-prices") {
+    // MeweMarket's stored prices (idempotent): one product per paid plan, a monthly and a yearly price with lookup
+    // keys mewemarket_<plan>_<month|year>, amounts from packages/core/src/plans.ts; then attach them to MeweMarket's
+    // portal configuration so customers can switch between MeweMarket's plans only.
+    const src = readFileSync(new URL("../packages/core/src/plans.ts", import.meta.url), "utf8");
+    const plans = [...src.matchAll(/id: "([a-z]+)", name: "([^"]+)", priceMonthlyCents: (\d[\d_]*), priceYearlyCents: (\d[\d_]*)/g)]
+      .map((m) => ({ id: m[1], name: m[2], month: Number(m[3].replaceAll("_", "")), year: Number(m[4].replaceAll("_", "")) }))
+      .filter((p) => p.month > 0);
+    if (plans.length === 0) throw new Error("Could not read the paid plans from plans.ts");
+    const configId = (env.STRIPE_PORTAL_CONFIGURATION || env.STRIPE_PORTAL_CONFIGURATION_ID || "").trim();
+    if (!/^bpc_/.test(configId)) throw new Error("No portal configuration (bpc_...) in .env");
+    const products = [];
+    for (const p of plans) {
+      const found = await stripe.products.search({ query: `metadata["site"]:"mewemarket" AND metadata["planId"]:"${p.id}"`, limit: 1 });
+      const product = found.data[0] ?? await stripe.products.create({
+        name: `MeweMarket ${p.name}`,
+        description: `MeweMarket (mewemarket.com) ${p.name} plan. Manage or cancel any time from Plan & billing.`,
+        metadata: { site: "mewemarket", planId: p.id },
+      });
+      const ids = [];
+      for (const [interval, amount] of [["month", p.month], ["year", p.year]]) {
+        const key = `mewemarket_${p.id}_${interval}`;
+        let price = (await stripe.prices.list({ lookup_keys: [key], active: true, limit: 1 })).data[0];
+        if (price && (price.unit_amount !== amount || price.recurring?.interval !== interval || price.product !== product.id)) {
+          // Amount changed on the pricing page: a new price takes over the lookup key; the old one stays for existing customers.
+          price = null;
+        }
+        if (!price) {
+          price = await stripe.prices.create({ product: product.id, currency: "usd", unit_amount: amount, recurring: { interval },
+            lookup_key: key, transfer_lookup_key: true, nickname: `MeweMarket ${p.name} (${interval === "year" ? "yearly" : "monthly"})`,
+            metadata: { site: "mewemarket", planId: p.id, interval } });
+          console.log(`created ${key} ${price.id} $${amount / 100}/${interval}`);
+        } else console.log(`exists  ${key} ${price.id} $${amount / 100}/${interval}`);
+        ids.push(price.id);
+      }
+      products.push({ product: product.id, prices: ids });
+    }
+    const c = await stripe.billingPortal.configurations.retrieve(configId);
+    await stripe.billingPortal.configurations.update(configId, {
+      features: { subscription_update: { enabled: true, products, default_allowed_updates: ["price"],
+        proration_behavior: c.features.subscription_update?.proration_behavior ?? "create_prorations" } },
+    });
+    console.log(`portal ${configId}: switching between ${products.length} MeweMarket products / ${products.length * 2} prices`);
   } else if (cmd === "events") {
     // Recent webhook events and paid subscriptions (ids and statuses only; no customer details).
     console.log("stripe_events:", await events());
@@ -86,7 +130,7 @@ try {
     void before;
     if (!row) process.exitCode = 1;
   } else {
-    throw new Error("usage: verify <email> | report <slug> | events | event <slug>");
+    throw new Error("usage: verify <email> | report <slug> | events | portal | setup-prices | event <slug>");
   }
 } catch (e) {
   console.error(e.message); process.exitCode = 1;

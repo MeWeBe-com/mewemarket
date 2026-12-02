@@ -1,6 +1,7 @@
 import { applyStripeSubscription, claimStripeEvent, releaseStripeEvent } from "@mewe/core";
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
+import { planFromPrice } from "@/lib/stripe-prices";
 
 const STATUS: Record<string, string> = {
   active: "active", trialing: "trialing", past_due: "past_due", unpaid: "unpaid", canceled: "canceled",
@@ -11,9 +12,10 @@ const STATUS: Record<string, string> = {
 async function sync(id: string) {
   const sub = await stripe!.subscriptions.retrieve(id);
   const workspaceId = sub.metadata.workspaceId;
-  const planId = sub.metadata.planId;
-  if (!workspaceId || !planId) return;
   const item = sub.items.data[0];
+  // A switch in the portal changes the price, not the metadata: the stored price's lookup key names the plan.
+  const planId = planFromPrice(item?.price) ?? sub.metadata.planId;
+  if (!workspaceId || !planId) return;
   await applyStripeSubscription({
     workspaceId, planId,
     status: STATUS[sub.status] ?? "past_due",
