@@ -33,4 +33,16 @@ export const CATEGORY_INTRO: Record<string, CategoryIntro> = {
     intro: "Sales records for small teams: contacts, companies and a deal pipeline board, a leads list, sales targets, commissions, price lists, territories, affiliate partners and the contacts you meet at trade shows.",
     picks: ["contacts", "sales-leads", "sales-targets", "sales-commissions", "price-lists", "affiliate-partners"],
   },
+  // Added by the AI marketing team run of 3 Dec 2026 (healthcare and community had no intro). Checked against
+  // packages/core/src/apps/batch-b.ts: these are record-keeping apps, not clinical systems or payment tools.
+  healthcare: {
+    title: "Free Healthcare Records Apps: Clinics, Dental, Vets & Care Homes",
+    intro: "Simple records for small practices: patients and visit notes for a clinic, dental patients with chair appointments and treatment plans, pets and vaccination due dates for a vet, physiotherapy courses and session notes, medicine stock with batches and expiry dates, and care home residents with daily care notes. These are record-keeping tools, not clinical or prescribing systems, and they do not send reminders for you.",
+    picks: ["clinic", "dental", "vet-clinic", "physiotherapy", "pharmacy-stock", "care-home"],
+  },
+  community: {
+    title: "Free Apps for Charities, Churches & Clubs: Donors, Members, Volunteers",
+    intro: "Records for charities, churches and clubs: donors and gifts with thank-you tracking, a church directory with services, groups and giving, members and dues, volunteers with shifts and hours given, fundraising appeals against targets, and grant applications with deadlines. They keep your records in one place; they do not take online donations or submit Gift Aid claims.",
+    picks: ["donations", "church", "membership-dues", "volunteers", "fundraising", "grant-applications"],
+  },
 };
