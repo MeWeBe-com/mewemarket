@@ -27,7 +27,8 @@ export const LIMITS = {
 };
 
 /** Better Auth paths (after /api/auth) whose POST can send an e-mail to a typed address. */
-const MAIL_PATHS = ["/sign-up/email", "/send-verification-email", "/forget-password", "/request-password-reset", "/sign-in/magic-link"];
+// Invitations e-mail a typed address too, so they share the per-IP daily cap (MM-P1-05).
+const MAIL_PATHS = ["/sign-up/email", "/send-verification-email", "/forget-password", "/request-password-reset", "/sign-in/magic-link", "/organization/invite-member"];
 
 export function guardedAuthPath(pathname: string): string | null {
   const p = pathname.replace(/^\/api\/auth/, "").replace(/\/+$/, "");
