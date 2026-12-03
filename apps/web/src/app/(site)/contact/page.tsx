@@ -11,7 +11,7 @@ export default function ContactPage() {
         <h1 className="text-4xl font-extrabold sm:text-5xl">Contact & support</h1>
         <p className="mt-4 text-[var(--muted)]">Questions about plans, help with your workspace, or want to list your app in our catalogue? Send us a message.</p>
         <dl className="mt-8 space-y-4 text-sm">
-          <div><dt className="font-semibold">Response time</dt><dd className="text-[var(--muted)]">Within one working day. Scale plan customers get priority.</dd></div>
+          <div><dt className="font-semibold">Response time</dt><dd className="text-[var(--muted)]">Within one working day.</dd></div>
           <div><dt className="font-semibold">Already a customer?</dt><dd className="text-[var(--muted)]">Sign in and include your workspace name so we can help faster.</dd></div>
         </dl>
       </div>
