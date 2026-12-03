@@ -1,4 +1,5 @@
 import { APP_FAQ } from "@/lib/app-faq";
+import { clipDescription } from "@/lib/meta";
 import { SITE_ORIGIN, canonical } from "@/lib/canonical";
 import { PLANS, RENAMED_APPS, getAppDef, getCatalogApp, getCategory, legacyAppDirSlug, listCatalogApps } from "@mewe/core";
 import { ArrowRight, CalendarDays, Check, Columns3, Sigma, Table2 } from "lucide-react";
@@ -58,7 +59,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     alternates: canonical(`/apps/${app.slug}`),
     title: title ? { absolute: `${title} | MeweMarket` } : app.name,
-    description: `${app.tagline} ${app.description}`.slice(0, 300),
+    description: clipDescription(`${app.tagline} ${app.description}`),
     openGraph: { title: title ?? app.name, url: `${SITE_ORIGIN}/apps/${app.slug}` },
   };
 }

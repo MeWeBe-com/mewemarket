@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CATEGORY_FREE_LINE, CATEGORY_INTRO } from "@/lib/category-intro";
+import { clipDescription } from "@/lib/meta";
 import { CategoryIcon, tone } from "@/components/app-icon";
 import { CatalogBrowser } from "@/components/site/catalog-browser";
 import { PageHero } from "@/components/site/page-hero";
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     alternates: canonical(`/apps/category/${c.slug}`),
     title: intro ? { absolute: `${intro.title} | MeweMarket` } : `${c.name} apps`,
-    description: intro ? intro.intro.slice(0, 300) : `${c.blurb} Browse ${c.name.toLowerCase()} apps on MeweMarket.`,
+    description: intro ? clipDescription(intro.intro) : `${c.blurb} Browse ${c.name.toLowerCase()} apps on MeweMarket.`,
   };
 }
 

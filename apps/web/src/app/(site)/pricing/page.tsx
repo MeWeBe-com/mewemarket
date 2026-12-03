@@ -77,6 +77,10 @@ export default function PricingPage() {
         </Link>
       </section>
 
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org", "@type": "FAQPage",
+        mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+      }) }} />
       <section className="mx-auto mt-20 max-w-3xl">
         <h2 className="text-center text-2xl font-bold">Pricing questions</h2>
         <div className="mt-8 space-y-3">
