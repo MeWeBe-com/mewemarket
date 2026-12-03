@@ -37,7 +37,8 @@ export default function PricingPage() {
 
       <section className="mt-24">
         <h2 className="text-2xl font-bold">Compare plans</h2>
-        <div className="surface mt-6 overflow-x-auto">
+        {/* relative: the sr-only "Included" labels are absolutely positioned and would otherwise widen the page on phones. */}
+        <div className="surface relative mt-6 overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm [&_td]:px-5 [&_th]:px-5">
           <thead>
             <tr className="border-b border-[var(--border)] bg-[var(--bg-subtle)] text-left">
