@@ -13,6 +13,9 @@ async function sync(id: string) {
   const sub = await stripe!.subscriptions.retrieve(id);
   const workspaceId = sub.metadata.workspaceId;
   const item = sub.items.data[0];
+  // The MeWeBe Limited Stripe account is shared by several products: act only on MeweMarket's subscriptions
+  // (venture tag from our checkout, or on one of MeweMarket's stored prices).
+  if (sub.metadata.venture !== "mewemarket" && !planFromPrice(item?.price)) return;
   // A switch in the portal changes the price, not the metadata: the stored price's lookup key names the plan.
   const planId = planFromPrice(item?.price) ?? sub.metadata.planId;
   if (!workspaceId || !planId) return;

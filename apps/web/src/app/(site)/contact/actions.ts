@@ -16,6 +16,18 @@ const Input = z.object({
 
 const redis = process.env.REDIS_URL ? new Redis(process.env.REDIS_URL) : null;
 
+// Links to other sites. Links to mewemarket.com (e.g. a workspace URL in a support question) don't count.
+const LINK = /(https?:\/\/|www\.)[^\s<>"]+|\b[a-z0-9-]+\.(com|net|org|io|co|info|biz|xyz|top|site|online|store|shop|ru|in)(\/[^\s<>"]*)?\b/gi;
+function outsideLinks(text: string) {
+  return (text.match(LINK) ?? []).filter((l) => !/mewemarket\.com/i.test(l)).length;
+}
+// Clear link spam (vendor pitches) is stored as status 'spam' for review, with no alert e-mail and the same
+// success reply, so the sender can't tell. Rule: a link in the name, 2+ links, or 1 link outside a support question.
+function isLinkSpam(d: { name: string; topic: string; message: string }) {
+  const links = outsideLinks(d.message);
+  return outsideLinks(d.name) > 0 || links >= 2 || (links === 1 && d.topic !== "support");
+}
+
 export type ContactState = { ok: boolean; error: string | null } | null;
 
 export async function sendContact(_prev: ContactState, form: FormData): Promise<ContactState> {
@@ -32,7 +44,9 @@ export async function sendContact(_prev: ContactState, form: FormData): Promise<
   }
 
   const { website: _, ...data } = parsed.data;
-  await saveContactMessage({ ...data, ip });
+  const spam = isLinkSpam(data);
+  await saveContactMessage({ ...data, ip, status: spam ? "spam" : "new" });
+  if (spam) return { ok: true, error: null };
   if (process.env.CONTACT_INBOX) {
     await sendMail({
       to: process.env.CONTACT_INBOX,

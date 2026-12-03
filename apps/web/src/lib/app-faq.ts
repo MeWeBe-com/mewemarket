@@ -6,6 +6,11 @@ export type Faq = { q: string; a: string };
 
 const FREE_PLAN = "The Free plan covers 3 users, any 3 apps and 1,000 records, with no card. Paid plans start at $19 a month and every new workspace gets a 14-day Business trial.";
 const FROM_SPREADSHEET = "Save your sheet as CSV (up to 5 MB) and use Import CSV on the list. The first row must hold the column names, which are matched to the fields by name. You can export any list back to CSV at any time.";
+// Hosted apps (packages/core/src/apps/hosted.ts) are not on the Free plan (hostedApps 0 in plans.ts): never call them free.
+// Held back (3 Dec): FAQs for the hosted apps (bookings, helpdesk, projects, invoices) wait until those services are
+// live; they describe features customers cannot use yet. HOSTED_PLAN stays for when they are.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const HOSTED_PLAN = "It runs as its own service, so it is not on the Free plan. It is included from the Starter plan, which can run one app of this kind; Business runs three and Scale ten.";
 
 export const APP_FAQ: Record<string, Faq[]> = {
   church: [
@@ -231,5 +236,61 @@ export const APP_FAQ: Record<string, Faq[]> = {
     { q: "Will I know when a warranty or service is due?", a: "Warranty end dates and next service dates each appear on a calendar. It does not send reminders for you." },
     { q: "Does it calculate depreciation?", a: "No. You enter the current value yourself; the app totals purchase cost, current value and service costs." },
     { q: "Can I import my equipment list from a spreadsheet?", a: FROM_SPREADSHEET },
+  ],
+  "time-tracking": [
+    { q: "Is this time tracking software free?", a: `Yes for small teams. ${FREE_PLAN}` },
+    { q: "What does it record?", a: "Time entries with description, project, date, start time, hours, activity (meeting, design, development, admin, support, travel, other), whether the time is billable, an amount and who did the work; projects with client, hourly rate, budget hours, deadline and a status (active, on hold, finished); and clients with contact details and a default rate." },
+    { q: "Can I see how many hours we have worked?", a: "Yes. Hours and amounts are totalled across time entries, entries appear on a calendar by date, and projects sit on a status board with budget hours totalled." },
+    { q: "Does it have a timer or create invoices?", a: "No. You type in the hours for each entry; there is no start-stop timer. You also enter the amount yourself, as it is not worked out from the hourly rate, and the app does not create invoices. You can export your time entries to CSV for invoicing." },
+    { q: "Can I import my timesheets from a spreadsheet?", a: FROM_SPREADSHEET },
+  ],
+  "risk-register": [
+    { q: "Is this risk register software free?", a: `Yes for small businesses. ${FREE_PLAN}` },
+    { q: "What does it record?", a: "Risks with title, category (financial, operational, legal, reputation, health and safety, IT and data, other), likelihood (rare, unlikely, possible, likely, almost certain), impact (minor, moderate, major, severe), owner, next review date, description and a status (identified, assessing, mitigating, accepted, closed); and mitigation actions for each risk with owner, due date, cost, notes and a done tick." },
+    { q: "Can I see which reviews and actions are due?", a: "Yes. Next review dates and mitigation due dates each appear on a calendar, risks sit on a status board, and mitigation costs are totalled. It does not send reminders for you." },
+    { q: "Does it calculate a risk score or draw a heat map?", a: "No. You choose a likelihood and an impact for each risk, but the app does not multiply them into a score or draw a risk matrix." },
+    { q: "Can I import my risks from a spreadsheet?", a: FROM_SPREADSHEET },
+  ],
+  "leave-management": [
+    { q: "Is this leave management software free?", a: `Yes for small teams. ${FREE_PLAN}` },
+    { q: "What does it record?", a: "Employees with e-mail, department, manager, yearly allowance in days, start date and status; the leave types you set up, such as annual, sick or unpaid, each marked paid or not, whether it needs approval and its default days per year; leave requests with start and end date, number of days, half day, reason, who approved it and a status (requested, approved, rejected, cancelled); and public holidays by region." },
+    { q: "Can I see who is away?", a: "Yes. Leave requests appear on a calendar by start date, and public holidays have their own calendar. Requests sit on a board, so you can move each one from requested to approved or rejected." },
+    { q: "Does it work out leave balances or connect to payroll?", a: "No. You enter the number of days on each request, and allowances and days requested are totalled, but the app does not work out each person's remaining balance. It does not connect to payroll or e-mail managers about new requests." },
+    { q: "Can I import my staff list from a spreadsheet?", a: FROM_SPREADSHEET },
+  ],
+  "shift-rota": [
+    { q: "Is this shift rota software free?", a: `Yes for small teams. ${FREE_PLAN}` },
+    { q: "What does it record?", a: "Staff with role (manager, supervisor, team member, trainee), phone, contracted hours, hourly rate and status; shifts with date, start and end time, location and a status (draft, published, worked, missed); and swap requests with the shift, who asked, who will cover, the reason and a status (requested, approved, declined)." },
+    { q: "Does it add up the hours?", a: "Yes. Each shift's hours are worked out from its start and end time, and scheduled hours are totalled. Shifts appear on a calendar and on a status board." },
+    { q: "Does it do payroll or let staff clock in?", a: "No. Staff have an hourly rate, but the app does not work out pay or run payroll, and there is no clock-in; you mark each shift as worked or missed. It does not text or e-mail staff their shifts." },
+    { q: "Can I import my staff list from a spreadsheet?", a: FROM_SPREADSHEET },
+  ],
+  "team-hr": [
+    { q: "Is this HR software free?", a: `Yes for small teams. ${FREE_PLAN}` },
+    { q: "What does Team & HR record?", a: "An employee directory with e-mail, phone, job title, department, start date, status (active, on leave, left) and salary; leave requests by type (annual, sick, unpaid, parental, other) with start and end date, reason and a status of requested, approved or rejected; timesheets with date, hours, notes and, if you also use Simple Projects, the project; and your public holidays." },
+    { q: "Does it count leave days?", a: "Yes. The number of days is worked out from the start and end date, counting both and every day in between, weekends and holidays included, and days are totalled. Requests appear on a leave calendar and on a board you move from requested to approved or rejected. It does not track each person's allowance or remaining balance." },
+    { q: "Does it run payroll?", a: "No. You can record each employee's salary and timesheet hours are totalled, but the app does not work out pay, run payroll or connect to payroll software. It does not e-mail managers about new leave requests." },
+    { q: "Can I import my staff list from a spreadsheet?", a: FROM_SPREADSHEET },
+  ],
+  bookmarks: [
+    { q: "Is this team bookmark manager free?", a: `Yes. ${FREE_PLAN}` },
+    { q: "What does it record?", a: "Bookmarks with title, web address, description, tags, a star rating, a favourite tick and a status (to read, read, reference), grouped into collections; each collection has a description, an owner and a shared tick. Bookmarks sit on a board by status, so your read-later links are grouped together." },
+    { q: "Is there a browser extension for saving links?", a: "No. You add each link in the app; there is no browser extension or bookmarklet, and it does not keep copies of the pages." },
+    { q: "Can I import my browser bookmarks?", a: `Not straight from a browser's bookmarks file. If your links are in a spreadsheet: ${FROM_SPREADSHEET}` },
+    { q: "Who can see our links?", a: "Only the people you invite to your workspace. The shared tick on a collection is a label for your team; it does not publish the collection on the web." },
+  ],
+  "delivery-routes": [
+    { q: "Is this delivery routes app free?", a: `Yes for small teams. ${FREE_PLAN}` },
+    { q: "What does it record?", a: "Routes with name, date, driver, vehicle, distance in km and a status (planned, out for delivery, completed), on a calendar and a board; and the stops on each route with customer, stop order, address, phone, a delivery time window, number of parcels, notes and a status (pending, delivered, failed, rescheduled). Parcels and distances are totalled." },
+    { q: "Does it work out the best route?", a: "No. You set the order of stops yourself; there is no route optimisation, map or turn-by-turn directions, and it does not track drivers by GPS." },
+    { q: "Can customers track their delivery or get a text?", a: "No. Customers do not get a tracking page, and the app does not send texts or e-mails. Drivers you invite can sign in from a web browser to mark each stop delivered or failed; there is no separate driver app." },
+    { q: "Can I import stops from a spreadsheet?", a: FROM_SPREADSHEET },
+  ],
+  contracts: [
+    { q: "Is this contract management software free?", a: `Yes for small businesses. ${FREE_PLAN}` },
+    { q: "What does it record?", a: "Contracts with title, party, type (customer, supplier, employment, lease, partnership, service, other), start, end and renewal dates, value, whether it renews automatically, a summary and a status from draft to in review, signed, active, expiring or ended; the parties with type, contact name, e-mail and address; and the obligations under each contract with owner, due date and a done tick." },
+    { q: "Will I know when a contract is up for renewal?", a: "Renewal dates and obligation due dates each appear on a calendar, contracts sit on a status board, and contract values are totalled. It does not send reminders for you." },
+    { q: "Can I store the contract file or get it signed?", a: "No. The app keeps the key details of each contract, not the document itself, and there is no file upload. It does not collect signatures; MeweMarket's separate E-Signatures app does that on paid plans." },
+    { q: "Can I import my contracts from a spreadsheet?", a: FROM_SPREADSHEET },
   ],
 };

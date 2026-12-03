@@ -14,7 +14,7 @@ export const revalidate = 3600;
 
 // Search-led titles for the vertical apps people look for by name (charter growth lane 1).
 // Every claim must match the app's live feature list. "Free" only on catalog apps the Free plan includes
-// (invoices and crm are hosted apps: Free has hostedApps 0, so no "free" there).
+// (invoices, crm, bookings, helpdesk and projects are hosted apps: Free has hostedApps 0, so no "free" there).
 const SEARCH_TITLES: Record<string, string> = {
   church: "Free Church Management Software: Members, Services & Giving",
   "driving-school": "Driving School Software: Pupils, Lessons & Test Dates",
@@ -49,7 +49,15 @@ const SEARCH_TITLES: Record<string, string> = {
   "trade-shows": "Free Trade Show Planning Software: Costs & Leads",
   contacts: "Free Simple CRM: Contacts, Companies & Deal Pipeline",
   "asset-register": "Free Asset Register Software: Equipment, Locations & Servicing",
+  "time-tracking": "Free Time Tracking Software: Hours, Projects & Billable Time",
+  "risk-register": "Free Risk Register Software: Risks, Owners & Mitigations",
+  "leave-management": "Free Leave Management Software: Requests & Absence Calendar",
+  "shift-rota": "Free Shift Rota Software: Staff Shifts, Swaps & Hours",
   "affiliate-partners": "Free Affiliate Tracking Software: Partners & Payouts",
+  "team-hr": "Free HR Software for Small Teams: Employees, Leave & Timesheets",
+  bookmarks: "Free Team Bookmark Manager: Shared Links & Collections",
+  "delivery-routes": "Free Delivery Routes Software: Drivers, Stops & Delivery Status",
+  contracts: "Free Contract Management Software: Renewals, Key Dates & Obligations",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

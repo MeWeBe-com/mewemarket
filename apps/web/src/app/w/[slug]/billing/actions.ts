@@ -3,7 +3,7 @@ import { PLANS, canManageWorkspace, getSubscription, setStripeCustomer } from "@
 import { redirect } from "next/navigation";
 import { requireWorkspace } from "@/lib/session";
 import { portalConfiguration, stripe } from "@/lib/stripe";
-import { storedPriceId } from "@/lib/stripe-prices";
+import { planFromPrice, storedPriceId } from "@/lib/stripe-prices";
 
 const appUrl = process.env.APP_URL ?? "http://localhost:3000";
 
@@ -24,9 +24,36 @@ export async function checkoutAction(slug: string, planId: string, interval: "mo
     customer = (await stripe.customers.create({ name: workspace.name, email: session.user.email, metadata: { workspaceId: workspace.id } })).id;
     await setStripeCustomer(workspace.id, customer);
   }
-  // Already paying: plan changes go through the portal so proration is handled by Stripe.
-  // Already paying: plan changes go through MeweMarket's portal, opened straight on its "switch plan" screen.
-  if (sub?.sub.stripeSubscriptionId && sub.sub.status !== "canceled") return openPortal(slug, true);
+  // Already subscribed: change the plan on the existing subscription, in the app (founder's 2 Dec patch 0005),
+  // moving it to MeweMarket's stored price for the new plan so the portal can switch it later too. Subscriptions
+  // that aren't MeweMarket's (shared Stripe account) or have no item go to the portal instead.
+  if (sub?.sub.stripeSubscriptionId && sub.sub.status !== "canceled") {
+    const current = await stripe.subscriptions.retrieve(sub.sub.stripeSubscriptionId);
+    const item = current.items.data[0];
+    const ours = current.metadata.venture === "mewemarket" || !!planFromPrice(item?.price);
+    if (!item || !ours) return openPortal(slug, true);
+    const onPlan = planFromPrice(item.price) ?? current.metadata.planId;
+    if (onPlan === plan.id && item.price.recurring?.interval === interval) {
+      redirect(`/${slug}/billing?error=${encodeURIComponent(`You're already on ${plan.name}, billed ${interval === "year" ? "yearly" : "monthly"}.`)}`);
+    }
+    const stored = await storedPriceId(plan.id, interval);
+    let newItem: { id: string; price: string } | { id: string; price_data: { currency: string; product: string; unit_amount: number; recurring: { interval: "month" | "year" } } };
+    if (stored) {
+      newItem = { id: item.id, price: stored };
+    } else {
+      // No stored price yet: the founder's inline route, on the subscription's own product (renamed so invoices read right).
+      const product = typeof item.price.product === "string" ? item.price.product : item.price.product.id;
+      await stripe.products.update(product, { name: `MeweMarket ${plan.name}` });
+      newItem = { id: item.id, price_data: { currency: "usd", product, unit_amount: interval === "year" ? plan.priceYearlyCents : plan.priceMonthlyCents, recurring: { interval } } };
+    }
+    await stripe.subscriptions.update(current.id, {
+      items: [newItem],
+      proration_behavior: "create_prorations",
+      metadata: { ...current.metadata, venture: "mewemarket", planId: plan.id },
+    });
+    // The webhook (customer.subscription.updated) writes the new plan to the workspace.
+    redirect(`/${slug}/billing?changed=1`);
+  }
   // Keep the rest of the free trial: Stripe takes the card now and charges when the trial ends.
   // Stripe needs trial_end at least 48 hours ahead, so a trial ending sooner bills straight away.
   const trialEndsAt = sub?.sub.status === "trialing" ? sub.sub.trialEndsAt : null;
@@ -49,9 +76,10 @@ export async function checkoutAction(slug: string, planId: string, interval: "mo
         },
       },
     }],
-    subscription_data: { metadata: { workspaceId: workspace.id, planId: plan.id }, ...(trialEnd ? { trial_end: trialEnd } : {}) },
+    // venture tag: the Stripe account is shared with other MeWeBe products; the webhook only acts on ours.
+    subscription_data: { metadata: { venture: "mewemarket", workspaceId: workspace.id, planId: plan.id }, ...(trialEnd ? { trial_end: trialEnd } : {}) },
     payment_method_collection: "always",
-    metadata: { workspaceId: workspace.id, planId: plan.id },
+    metadata: { venture: "mewemarket", workspaceId: workspace.id, planId: plan.id },
     allow_promotion_codes: true,
     success_url: `${appUrl}/${slug}/billing?success=1`,
     cancel_url: `${appUrl}/${slug}/billing`,
