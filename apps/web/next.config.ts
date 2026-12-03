@@ -38,6 +38,14 @@ const config: NextConfig = {
     return [
       { source: "/category/ViewCategory/:id/:slug/:page*", destination: "/apps/category/:slug", permanent: true },
       { source: "/category/:path*", destination: "/apps", permanent: true },
+      // Common marketing URLs people and crawlers guess (MM-P1-02).
+      { source: "/categories/:slug", destination: "/apps/category/:slug", permanent: true },
+      { source: "/categories", destination: "/apps", permanent: true },
+      { source: "/features", destination: "/apps", permanent: true },
+      { source: "/solutions", destination: "/apps", permanent: true },
+      { source: "/templates", destination: "/apps", permanent: true },
+      { source: "/integrations", destination: "/apps", permanent: true },
+      { source: "/blog", destination: "/insights/", permanent: true },
       { source: "/ai", destination: "/", permanent: true },
       { source: "/users/register", destination: "/sign-up", permanent: true },
       { source: "/users/ForgetPassword", destination: "/forgot-password", permanent: true },

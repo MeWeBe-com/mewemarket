@@ -36,15 +36,19 @@ export function middleware(req: NextRequest) {
   }
   // Workspace URLs are mewemarket.com/{company}/{product}; the pages live under /w/[slug].
   const internal = internalWorkspacePath(pathname);
-  if ((internal || PROTECTED.some((p) => pathname.startsWith(p))) && !getSessionCookie(req)) {
+  if (PROTECTED.some((p) => pathname.startsWith(p)) && !getSessionCookie(req)) {
     const url = new URL("/sign-in", origin(req));
     url.searchParams.set("next", pathname + search);
     return NextResponse.redirect(url);
   }
   if (internal) {
+    // Signed out or not, workspace URLs are rendered: the workspace layout answers 404 for a company that
+    // doesn't exist (so unknown URLs aren't a login wall, MM-P1-02) and sends a real company's page to sign-in.
     const url = req.nextUrl.clone();
     url.pathname = internal;
-    return NextResponse.rewrite(url);
+    const reqHeaders = new Headers(req.headers);
+    reqHeaders.set("x-mewe-path", pathname + search);
+    return NextResponse.rewrite(url, { request: { headers: reqHeaders } });
   }
   return NextResponse.next();
 }
