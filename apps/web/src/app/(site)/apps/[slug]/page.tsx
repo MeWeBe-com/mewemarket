@@ -1,7 +1,7 @@
 import { APP_FAQ } from "@/lib/app-faq";
 import { clipDescription } from "@/lib/meta";
 import { SITE_ORIGIN, canonical } from "@/lib/canonical";
-import { PLANS, RENAMED_APPS, getAppDef, getCatalogApp, getCategory, legacyAppDirSlug, listCatalogApps } from "@mewe/core";
+import { HOSTED_ALTERNATIVE, PLANS, RENAMED_APPS, appIsLive, getAppDef, getCatalogApp, getCategory, legacyAppDirSlug, listCatalogApps } from "@mewe/core";
 import { ArrowRight, CalendarDays, Check, Columns3, Sigma, Table2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -64,7 +64,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const app = await getCatalogApp((await params).slug);
   if (!app) return {};
   const title = SEARCH_TITLES[app.slug];
+  // A hosted app whose service isn't running yet: reachable, but not indexed or advertised.
+  const live = appIsLive(app.slug);
   return {
+    ...(live ? {} : { robots: { index: false, follow: true } }),
     alternates: canonical(`/apps/${app.slug}`),
     title: title ? { absolute: `${title} | MeweMarket` } : app.name,
     description: clipDescription(`${app.tagline} ${app.description}`),
@@ -90,6 +93,9 @@ export default async function AppPage({ params }: { params: Promise<{ slug: stri
   // Hosted apps are not on the Free plan (hostedApps: 0), so only paid plans may be offered or called "included".
   const plansForApp = def?.hosted ? PLANS.filter((p) => p.limits.hostedApps !== 0) : PLANS;
   const includedLabel = def?.hosted ? `Included from the ${plansForApp[0]?.name ?? "Starter"} plan` : "Included in every plan";
+  // Hosted app whose service isn't running on this server yet: say so, and point to the built-in app that works today.
+  const comingSoon = !appIsLive(app.slug);
+  const alternative = comingSoon && HOSTED_ALTERNATIVE[app.slug] ? await getCatalogApp(HOSTED_ALTERNATIVE[app.slug]!) : null;
   return (
     <div>
       <section className="relative overflow-hidden border-b border-[var(--border)]">
@@ -105,15 +111,32 @@ export default async function AppPage({ params }: { params: Promise<{ slug: stri
             <h1 className="mt-6 text-4xl font-extrabold sm:text-5xl">{app.name}</h1>
             <p className="mt-3 text-xl text-[var(--muted)]">{app.tagline}</p>
           </div>
+          {comingSoon ? (
+          <aside className="surface p-6 shadow-[var(--shadow-lg)]">
+            <p className="text-sm font-semibold text-amber-600">Coming soon</p>
+            <p className="mt-1 text-sm text-[var(--muted)]">{app.name} isn&apos;t available to add to a workspace yet. We&apos;ll open it here when it is.</p>
+            {alternative ? (
+              <>
+                <p className="mt-4 text-sm">Available today: <strong>{alternative.name}</strong>. {alternative.tagline}</p>
+                <Link href={`/apps/${alternative.slug}`} className={`${BUTTON_BASE} ${BUTTON_PRIMARY} mt-5 h-12 w-full text-base`}>
+                  See {alternative.name} <ArrowRight className="size-4" />
+                </Link>
+              </>
+            ) : (
+              <Link href="/apps" className={`${BUTTON_BASE} ${BUTTON_PRIMARY} mt-5 h-12 w-full text-base`}>Browse available apps <ArrowRight className="size-4" /></Link>
+            )}
+          </aside>
+          ) : (
           <aside className="surface p-6 shadow-[var(--shadow-lg)]">
             <p className="text-sm font-semibold" style={{ color: t.text }}>{includedLabel}</p>
             <p className="mt-1 text-sm text-[var(--muted)]">Add it to your workspace in one click, with optional sample data.</p>
             <Link href={`/sign-up?app=${app.slug}`} className={`${BUTTON_BASE} ${BUTTON_PRIMARY} mt-5 h-12 w-full text-base`}>
               Start using {app.name} <ArrowRight className="size-4" />
             </Link>
-            <p className="mt-3 text-center text-xs text-[var(--muted)]">Free plan available · 14-day Business trial</p>
+            <p className="mt-3 text-center text-xs text-[var(--muted)]">{def?.hosted ? "14-day Business trial" : "Free plan available · 14-day Business trial"}</p>
             <Link href="/sign-in" className="mt-2 block text-center text-sm font-medium text-accent hover:underline">Already have an account? Sign in</Link>
           </aside>
+          )}
         </div>
       </section>
 
@@ -178,12 +201,15 @@ export default async function AppPage({ params }: { params: Promise<{ slug: stri
           </section>
         )}
       </div>
+      {/* No product/offer data for an app that can't be added yet. */}
+      {!comingSoon && (
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org", "@type": "SoftwareApplication", name: app.name, description: app.description,
         applicationCategory: "BusinessApplication", operatingSystem: "Web",
         url: `${SITE_ORIGIN}/apps/${app.slug}`,
         offers: plansForApp.map((p) => ({ "@type": "Offer", name: `${p.name} plan`, price: (p.priceMonthlyCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE_ORIGIN}/pricing` })),
       }) }} />
+      )}
       {faq.length > 0 && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           "@context": "https://schema.org", "@type": "FAQPage",

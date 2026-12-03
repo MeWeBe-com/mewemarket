@@ -1,4 +1,5 @@
-import { APPS as ALL_APPS, CATEGORIES, canManageWorkspace, getSubscription, hostedAvailable, listInstalledApps } from "@mewe/core";
+import { APPS as ALL_APPS, CATEGORIES, HOSTED_ALTERNATIVE, canManageWorkspace, getSubscription, hostedAvailable, listInstalledApps } from "@mewe/core";
+import { redirect } from "next/navigation";
 import { Check, Search } from "lucide-react";
 import Link from "next/link";
 import { AppIcon, tone } from "@/components/app-icon";
@@ -8,17 +9,30 @@ import { installAppAction } from "../a/actions";
 
 export const metadata = { title: "App Store" };
 
-export default async function WorkspaceApps({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ q?: string; c?: string; error?: string; app?: string }> }) {
+const SYNONYM_WORDS: Record<string, string> = {
+  crm: "crm customers sales pipeline", invoices: "invoices invoicing billing quotes", projects: "projects tasks kanban",
+  helpdesk: "helpdesk support tickets", bookings: "bookings appointments calendar",
+};
+
+export default async function WorkspaceApps({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ q?: string; c?: string; error?: string; app?: string; from?: string }> }) {
   const { slug } = await params;
   const sp = await searchParams;
   const { workspace, role } = await requireWorkspace(slug);
+  // A link to a hosted app whose service isn't running (e.g. "Start using CRM" from the site) lands on the
+  // built-in app that does the job today, instead of a banner for an app that isn't in the list.
+  if (sp.app && HOSTED_ALTERNATIVE[sp.app] && !hostedAvailable(sp.app)) {
+    const alt = HOSTED_ALTERNATIVE[sp.app]!;
+    redirect(`/${slug}/apps?app=${alt}&from=${encodeURIComponent(sp.app)}#${alt}`);
+  }
   // Hosted apps only show on servers where their service is configured.
   const APPS = ALL_APPS.filter((a) => a.kind !== "hosted" || hostedAvailable(a.slug));
   const [installed, sub] = await Promise.all([listInstalledApps(workspace.id), getSubscription(workspace.id)]);
   const have = new Set(installed.map((a) => a.slug));
   const manage = canManageWorkspace(role);
   const q = sp.q?.trim().toLowerCase() ?? "";
-  const apps = [...APPS].sort((x, y) => Number(!!y.kind) - Number(!!x.kind)).filter((a) => (!sp.c || a.category === sp.c) && (!q || `${a.name} ${a.tagline} ${a.category}`.toLowerCase().includes(q)));
+  // Common words people search for that a built-in app covers (e.g. "CRM" finds Contacts & Deals).
+  const synonyms = (s: string) => Object.entries(HOSTED_ALTERNATIVE).filter(([, alt]) => alt === s).map(([h]) => SYNONYM_WORDS[h] ?? h).join(" ");
+  const apps = [...APPS].sort((x, y) => Number(!!y.kind) - Number(!!x.kind)).filter((a) => (!sp.c || a.category === sp.c) && (!q || `${a.name} ${a.tagline} ${a.category} ${synonyms(a.slug)}`.toLowerCase().includes(q)));
   const max = sub?.plan.limits.apps ?? 3;
   const cats = CATEGORIES.filter((c) => APPS.some((a) => a.category === c.slug));
 
@@ -40,7 +54,7 @@ export default async function WorkspaceApps({ params, searchParams }: { params: 
         </form>
       </div>
       {sp.error && <div className="mt-4"><Alert>{sp.error} {max >= 0 && <Link href={`/${slug}/billing`} className="font-semibold underline">See plans</Link>}</Alert></div>}
-      {sp.app && !have.has(sp.app) && <div className="mt-4"><Alert tone="success">Add this app to your workspace to start using it.</Alert></div>}
+      {sp.app && !have.has(sp.app) && <div className="mt-4"><Alert tone="success">{sp.from && HOSTED_ALTERNATIVE[sp.from] === sp.app ? `The full ${sp.from === "crm" ? "CRM" : sp.from} app is coming soon. This built-in app does the job today: add it to your workspace to start using it.` : "Add this app to your workspace to start using it."}</Alert></div>}
 
       <nav className="mt-5 flex flex-wrap gap-2 text-sm" aria-label="Categories">
         <Link href={`/${slug}/apps`} className={`rounded-full px-3.5 py-1.5 font-semibold transition ${!sp.c ? "bg-[var(--fg)] text-[var(--bg)]" : "bg-[var(--card)] text-[var(--muted)] ring-1 ring-[var(--border)] hover:text-[var(--fg)]"}`}>All</Link>
