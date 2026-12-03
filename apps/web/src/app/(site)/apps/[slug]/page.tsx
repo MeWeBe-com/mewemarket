@@ -54,11 +54,8 @@ const SEARCH_TITLES: Record<string, string> = {
   "leave-management": "Free Leave Management Software: Requests & Absence Calendar",
   "shift-rota": "Free Shift Rota Software: Staff Shifts, Swaps & Hours",
   "affiliate-partners": "Free Affiliate Tracking Software: Partners & Payouts",
-  bookings: "Online Booking Software: Your Own Booking Page, Services & Staff Calendar",
   "team-hr": "Free HR Software for Small Teams: Employees, Leave & Timesheets",
-  helpdesk: "Shared Inbox Helpdesk Software: Email, Live Chat & Support Reports",
   bookmarks: "Free Team Bookmark Manager: Shared Links & Collections",
-  projects: "Project Management Software: Work Items, Sprints & Boards",
   "delivery-routes": "Free Delivery Routes Software: Drivers, Stops & Delivery Status",
   contracts: "Free Contract Management Software: Renewals, Key Dates & Obligations",
 };

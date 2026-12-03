@@ -7,6 +7,9 @@ export type Faq = { q: string; a: string };
 const FREE_PLAN = "The Free plan covers 3 users, any 3 apps and 1,000 records, with no card. Paid plans start at $19 a month and every new workspace gets a 14-day Business trial.";
 const FROM_SPREADSHEET = "Save your sheet as CSV (up to 5 MB) and use Import CSV on the list. The first row must hold the column names, which are matched to the fields by name. You can export any list back to CSV at any time.";
 // Hosted apps (packages/core/src/apps/hosted.ts) are not on the Free plan (hostedApps 0 in plans.ts): never call them free.
+// Held back (3 Dec): FAQs for the hosted apps (bookings, helpdesk, projects, invoices) wait until those services are
+// live; they describe features customers cannot use yet. HOSTED_PLAN stays for when they are.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const HOSTED_PLAN = "It runs as its own service, so it is not on the Free plan. It is included from the Starter plan, which can run one app of this kind; Business runs three and Scale ten.";
 
 export const APP_FAQ: Record<string, Faq[]> = {
@@ -262,13 +265,6 @@ export const APP_FAQ: Record<string, Faq[]> = {
     { q: "Does it do payroll or let staff clock in?", a: "No. Staff have an hourly rate, but the app does not work out pay or run payroll, and there is no clock-in; you mark each shift as worked or missed. It does not text or e-mail staff their shifts." },
     { q: "Can I import my staff list from a spreadsheet?", a: FROM_SPREADSHEET },
   ],
-  bookings: [
-    { q: "Is the Bookings app free?", a: `No. ${HOSTED_PLAN} On the Free plan, Simple Bookings keeps services, staff and appointments on a shared calendar that your team fills in, without a public booking page.` },
-    { q: "What does Bookings do?", a: "Customers book appointments on your own public booking page at mewemarket.com/your-company/book. You set up your services with durations and prices and your staff with working hours, breaks and days off, and you see every appointment on a shared calendar, with a customer list. It is powered by the open-source Easy!Appointments." },
-    { q: "Does it send text messages?", a: "No. Confirmations go by email; no SMS provider is connected." },
-    { q: "Can customers pay or leave a deposit when they book?", a: "No. Services show a price, but the booking page does not take card payments or deposits." },
-    { q: "Can my staff be booked?", a: "Yes. Team members you invite to your workspace are set up as staff customers can book, and they sign in once through MeweMarket. Each company's data is kept separate." },
-  ],
   "team-hr": [
     { q: "Is this HR software free?", a: `Yes for small teams. ${FREE_PLAN}` },
     { q: "What does Team & HR record?", a: "An employee directory with e-mail, phone, job title, department, start date, status (active, on leave, left) and salary; leave requests by type (annual, sick, unpaid, parental, other) with start and end date, reason and a status of requested, approved or rejected; timesheets with date, hours, notes and, if you also use Simple Projects, the project; and your public holidays." },
@@ -276,26 +272,12 @@ export const APP_FAQ: Record<string, Faq[]> = {
     { q: "Does it run payroll?", a: "No. You can record each employee's salary and timesheet hours are totalled, but the app does not work out pay, run payroll or connect to payroll software. It does not e-mail managers about new leave requests." },
     { q: "Can I import my staff list from a spreadsheet?", a: FROM_SPREADSHEET },
   ],
-  helpdesk: [
-    { q: "Is the Helpdesk free?", a: `No. ${HOSTED_PLAN} On the Free plan, Simple Helpdesk keeps support tickets, customers and knowledge base articles as records your team logs and works through on a board; it does not receive e-mail or chat.` },
-    { q: "What does the Helpdesk do?", a: "It brings customer e-mail, website live chat and other channels into one shared inbox. Your team assigns, labels and prioritises conversations, replies with canned responses, leaves private notes for each other, keeps a contact list with conversation history and sees support reports. It is powered by the open-source Chatwoot (community edition)." },
-    { q: "Can I add live chat to my website?", a: "Yes. It includes a website chat widget that you add to your site; visitors' messages arrive in the shared inbox." },
-    { q: "Which channels does it cover?", a: "Written conversations: customer e-mail and the live chat box on your website, in one shared inbox." },
-    { q: "Who can see our conversations?", a: "Only the people you invite to your workspace, who sign in once through MeweMarket. Each company's data is kept separate." },
-  ],
   bookmarks: [
     { q: "Is this team bookmark manager free?", a: `Yes. ${FREE_PLAN}` },
     { q: "What does it record?", a: "Bookmarks with title, web address, description, tags, a star rating, a favourite tick and a status (to read, read, reference), grouped into collections; each collection has a description, an owner and a shared tick. Bookmarks sit on a board by status, so your read-later links are grouped together." },
     { q: "Is there a browser extension for saving links?", a: "No. You add each link in the app; there is no browser extension or bookmarklet, and it does not keep copies of the pages." },
     { q: "Can I import my browser bookmarks?", a: `Not straight from a browser's bookmarks file. If your links are in a spreadsheet: ${FROM_SPREADSHEET}` },
     { q: "Who can see our links?", a: "Only the people you invite to your workspace. The shared tick on a collection is a label for your team; it does not publish the collection on the web." },
-  ],
-  projects: [
-    { q: "Is the Projects app free?", a: `No. ${HOSTED_PLAN}` },
-    { q: "What does Projects do?", a: "Projects with work items, sub-items and labels, shown as a board, list, calendar or spreadsheet; cycles (sprints) and modules to group work; pages for docs and notes; and filters, saved views and analytics. It is powered by the open-source Plane (Community Edition)." },
-    { q: "How is it different from Simple Projects?", a: "Simple Projects is a simpler records app that is on the Free plan: projects with status and deadlines, a kanban task board, priorities and due dates, a task calendar and a time log with hour totals. Projects is the fuller tool, with sprints, modules, pages and analytics." },
-    { q: "Can I bill clients from it?", a: "No. It does not create invoices or work out charges for your time." },
-    { q: "Who can see our projects?", a: "Only the people you invite to your workspace, who sign in once through MeweMarket. Each company's data is kept separate." },
   ],
   "delivery-routes": [
     { q: "Is this delivery routes app free?", a: `Yes for small teams. ${FREE_PLAN}` },
@@ -310,12 +292,5 @@ export const APP_FAQ: Record<string, Faq[]> = {
     { q: "Will I know when a contract is up for renewal?", a: "Renewal dates and obligation due dates each appear on a calendar, contracts sit on a status board, and contract values are totalled. It does not send reminders for you." },
     { q: "Can I store the contract file or get it signed?", a: "No. The app keeps the key details of each contract, not the document itself, and there is no file upload. It does not collect signatures; MeweMarket's separate E-Signatures app does that on paid plans." },
     { q: "Can I import my contracts from a spreadsheet?", a: FROM_SPREADSHEET },
-  ],
-  invoices: [
-    { q: "Is the Invoices app free?", a: `No. ${HOSTED_PLAN} On the Free plan, Quick Invoices makes quotes and invoices with line items, taxes and due dates that you print or save as PDF.` },
-    { q: "What does Invoices do?", a: "Invoices and estimates with PDF, recurring invoices, payments and expenses, a customer and item list, taxes and multiple currencies, and sales, expense, tax and profit and loss reports. It is powered by the open-source InvoiceShelf." },
-    { q: "Does it take card payments?", a: "Not on MeweMarket: no payment provider is connected, so you record the payments you receive against each invoice." },
-    { q: "Does it connect to my bank or file tax returns?", a: "No. There is no bank feed, and it does not file tax returns; its tax report is for your own records." },
-    { q: "Who can see our invoices?", a: "Only the people you invite to your workspace, who sign in once through MeweMarket. Each company's data is kept separate." },
   ],
 };
