@@ -28,7 +28,7 @@ function isLinkSpam(d: { name: string; topic: string; message: string }) {
   return outsideLinks(d.name) > 0 || links >= 2 || (links === 1 && d.topic !== "support");
 }
 
-export type ContactState ={ ok: boolean; error: string | null } | null;
+export type ContactState = { ok: boolean; error: string | null } | null;
 
 export async function sendContact(_prev: ContactState, form: FormData): Promise<ContactState> {
   const parsed = Input.safeParse(Object.fromEntries(form));

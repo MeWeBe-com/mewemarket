@@ -26,7 +26,7 @@ function Usage({ icon: Icon, label, used, max, color }: { icon: typeof Users; la
   );
 }
 
-export default async function BillingPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ success?: string; error?: string; plan?: string; interval?: string }> }) {
+export default async function BillingPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ success?: string; changed?: string; error?: string; plan?: string; interval?: string }> }) {
   const { slug } = await params;
   const sp = await searchParams;
   const { workspace, role } = await requireWorkspace(slug);
@@ -45,6 +45,7 @@ export default async function BillingPage({ params, searchParams }: { params: Pr
       <p className="mt-1 text-[var(--muted)]">Your plan, what you're using, and how to upgrade.</p>
       {sp.success && <TrackEvent name="purchase" />}
       {sp.success && <div className="mt-4"><Alert tone="success">Thanks! Your plan is being updated. It can take a few seconds to show here.</Alert></div>}
+      {sp.changed && <div className="mt-4"><Alert tone="success">Your plan has been changed. Stripe adjusts your next invoice for the days left. It can take a few seconds to show here.</Alert></div>}
       {sp.error && <div className="mt-4"><Alert>{sp.error}</Alert></div>}
       {intent && (
         <Card className="mt-6 !border-accent p-6 ring-4 ring-accent/15">
@@ -104,8 +105,8 @@ export default async function BillingPage({ params, searchParams }: { params: Pr
               </ul>
               {manage && billingEnabled && (
                 <div className="mt-6 grid grid-cols-2 gap-2">
-                  <form action={checkoutAction.bind(null, slug, p.id, "month")} data-ga-event="begin_checkout" data-ga-plan={p.id}><button className={`${BUTTON_BASE} ${BUTTON_PRIMARY} w-full`}>Monthly</button></form>
-                  <form action={checkoutAction.bind(null, slug, p.id, "year")} data-ga-event="begin_checkout" data-ga-plan={p.id}><button className={`${BUTTON_BASE} ${BUTTON_SECONDARY} w-full`}>Yearly</button></form>
+                  <form action={checkoutAction.bind(null, slug, p.id, "month")} data-ga-event="begin_checkout" data-ga-plan={p.id}><button className={`${BUTTON_BASE} ${BUTTON_PRIMARY} w-full`}>{paying ? "Switch, monthly" : "Monthly"}</button></form>
+                  <form action={checkoutAction.bind(null, slug, p.id, "year")} data-ga-event="begin_checkout" data-ga-plan={p.id}><button className={`${BUTTON_BASE} ${BUTTON_SECONDARY} w-full`}>{paying ? "Switch, yearly" : "Yearly"}</button></form>
                 </div>
               )}
             </Card>
