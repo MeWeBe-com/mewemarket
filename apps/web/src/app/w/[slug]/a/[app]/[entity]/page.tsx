@@ -71,7 +71,7 @@ export default async function EntityList({ params, searchParams }: { params: Pro
         {selects.filter((s) => s.key !== (view === "board" ? entity.board : "")).map((s) => (
           <select key={s.key} name={`f_${s.key}`} defaultValue={sp[`f_${s.key}`] ?? ""} aria-label={s.label}
             className="h-9 rounded-xl border border-[var(--border)] bg-[var(--card)] px-2 text-sm shadow-[var(--shadow-sm)]">
-            <option value="">All {s.label.toLowerCase()}</option>
+            <option value="">Any {s.label.toLowerCase()}</option>
             {s.options!.map((o) => <option key={o}>{o}</option>)}
           </select>
         ))}

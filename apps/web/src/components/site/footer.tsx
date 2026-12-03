@@ -20,7 +20,7 @@ export function SiteFooter() {
           </p>
           <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Categories</p>
           <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-            {CATEGORIES.map((c) => <Link key={c.slug} href={`/apps/category/${c.slug}`} className="text-[var(--muted)] hover:text-[var(--fg)]">{c.name}</Link>)}
+            {CATEGORIES.map((c) => <Link key={c.slug} href={`/apps/category/${c.slug}`} className="inline-block py-1 text-[var(--muted)] hover:text-[var(--fg)]">{c.name}</Link>)}
           </p>
         </div>
         {COLS.map((col) => (
@@ -28,7 +28,7 @@ export function SiteFooter() {
             <p className="text-sm font-semibold">{col.title}</p>
             <ul className="mt-3 space-y-2 text-sm">
               {col.links.map(([href, label]) => (
-                <li key={href}><Link href={href} className="text-[var(--muted)] hover:text-[var(--fg)]">{label}</Link></li>
+                <li key={href}><Link href={href} className="inline-block py-1.5 text-[var(--muted)] hover:text-[var(--fg)]">{label}</Link></li>
               ))}
             </ul>
           </div>

@@ -1,6 +1,21 @@
 import { db, schema } from "@mewe/db";
 import { and, asc, eq, notInArray } from "drizzle-orm";
 import { CATALOG, CATEGORIES } from "./catalog-data";
+import { hostedAvailable, isHostedApp } from "./hosted/index";
+
+/**
+ * Whether an app can actually be used on this server. Hosted apps (CRM, Invoices, Projects, Helpdesk, E-Sign,
+ * Bookings, AI Chat) need their own service; until that service is configured they are left out of every public
+ * listing (home, /apps, categories, sitemap, llms.txt) so nothing is advertised that a customer cannot get.
+ */
+export function appIsLive(slug: string) {
+  return !isHostedApp(slug) || hostedAvailable(slug);
+}
+
+/** The built-in app to offer while a hosted app's service is not running. */
+export const HOSTED_ALTERNATIVE: Record<string, string> = {
+  crm: "contacts", invoices: "quick-invoices", projects: "simple-projects", helpdesk: "simple-helpdesk", bookings: "simple-bookings",
+};
 
 export type CatalogApp = typeof schema.catalogApps.$inferSelect & { features: string[] };
 
@@ -17,7 +32,7 @@ export async function listCatalogApps(category?: string) {
     .from(schema.catalogApps)
     .where(category ? and(published, eq(schema.catalogApps.category, category)) : published)
     .orderBy(asc(schema.catalogApps.name));
-  return rows.map(withFeatures);
+  return rows.filter((r) => appIsLive(r.slug)).map(withFeatures);
 }
 
 export async function getCatalogApp(slug: string) {

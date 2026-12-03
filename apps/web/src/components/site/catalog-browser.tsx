@@ -3,7 +3,7 @@ import { CATEGORIES } from "@mewe/core";
 import { LayoutGrid } from "lucide-react";
 import Link from "next/link";
 import { CategoryIcon, tone } from "@/components/app-icon";
-import { AppCard } from "./app-card";
+import { CatalogGrid } from "./catalog-grid";
 
 export function CatalogBrowser({ apps, active, counts }: { apps: CatalogApp[]; active?: string; counts?: Record<string, number> }) {
   const item = "flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 font-medium transition";
@@ -25,13 +25,7 @@ export function CatalogBrowser({ apps, active, counts }: { apps: CatalogApp[]; a
           );
         })}
       </nav>
-      {apps.length ? (
-        <div className="grid content-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {apps.map((a) => <AppCard key={a.slug} app={a} />)}
-        </div>
-      ) : (
-        <p className="text-[var(--muted)]">No apps in this category yet. <Link href="/contact" className="text-accent hover:underline">Tell us what you need</Link>.</p>
-      )}
+      <CatalogGrid apps={apps} />
     </div>
   );
 }

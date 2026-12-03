@@ -81,6 +81,12 @@ export async function checkoutAction(slug: string, planId: string, interval: "mo
     payment_method_collection: "always",
     metadata: { venture: "mewemarket", workspaceId: workspace.id, planId: plan.id },
     allow_promotion_codes: true,
+    // Seller and terms shown above the pay button (MM-P1-01, D66). Stripe renders the Markdown links.
+    custom_text: {
+      submit: {
+        message: "Sold by MeWeBe Limited (Company No. 13864849, England & Wales) for MeweMarket. By subscribing you agree to the [Terms of service](https://mewemarket.com/terms) and [Privacy policy](https://mewemarket.com/privacy). Cancel any time from Plan & billing.",
+      },
+    },
     success_url: `${appUrl}/${slug}/billing?success=1`,
     cancel_url: `${appUrl}/${slug}/billing`,
   });

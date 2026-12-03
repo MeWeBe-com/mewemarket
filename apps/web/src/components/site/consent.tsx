@@ -1,5 +1,6 @@
 "use client";
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 // Google Analytics 4, only after the visitor accepts (UK PECR/GDPR): with no choice or "Reject", gtag.js is
@@ -55,7 +56,12 @@ export function TrackEvent({ name, params }: { name: string; params?: Record<str
   return null;
 }
 
+// Pages where the banner would sit on top of a form (MM-P1-06): it is not shown there. A choice made on the
+// public site still applies everywhere, and with no choice nothing is loaded.
+const NO_BANNER = /^\/(sign-in|sign-up|onboarding|forgot-password|reset-password|check-email|two-factor|invite|w)(\/|$)/;
+
 export function ConsentAndAnalytics() {
+  const pathname = usePathname() ?? "/";
   const [choice, setChoice] = useState<Choice>(null);
   const [open, setOpen] = useState(false);
 
@@ -103,16 +109,16 @@ export function ConsentAndAnalytics() {
           `}</Script>
         </>
       )}
-      {open && (
-        <div role="dialog" aria-label="Cookie choices" className="fixed inset-x-0 bottom-0 z-50 p-4">
-          <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm shadow-xl sm:flex-row sm:items-center">
+      {open && !NO_BANNER.test(pathname) && (
+        <div role="dialog" aria-label="Cookie choices" className="fixed inset-x-0 bottom-0 z-50 p-2 sm:p-4">
+          <div className="mx-auto flex max-w-3xl flex-row items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs shadow-xl sm:gap-3 sm:rounded-2xl sm:p-4 sm:text-sm">
             <p className="flex-1 text-[var(--muted)]">
               We'd like to use Google Analytics cookies to see which pages are useful. They're only set if you accept.{" "}
               <a href="/cookies" className="underline hover:text-[var(--fg)]">Cookie policy</a>
             </p>
             <div className="flex shrink-0 gap-2">
-              <button onClick={() => decide("denied")} className="rounded-lg border border-[var(--border)] px-4 py-2 font-semibold hover:bg-black/5 dark:hover:bg-white/5">Reject</button>
-              <button onClick={() => decide("granted")} className="rounded-lg bg-[#5b5bf6] px-4 py-2 font-semibold text-white hover:bg-[#4338ca]">Accept</button>
+              <button onClick={() => decide("denied")} className="rounded-lg border border-[var(--border)] px-3 py-2 font-semibold hover:bg-black/5 sm:px-4 dark:hover:bg-white/5">Reject</button>
+              <button onClick={() => decide("granted")} className="rounded-lg bg-[#5b5bf6] px-3 py-2 font-semibold text-white hover:bg-[#4338ca] sm:px-4">Accept</button>
             </div>
           </div>
         </div>

@@ -23,10 +23,10 @@ export function publicCompanyPath(pathname: string): string | null {
  */
 export const RESERVED_SLUGS = new Set([
   // routes
-  "about", "account", "api", "apps", "book", "check-email", "contact", "cookies", "dashboard", "forgot-password",
+  "about", "account", "api", "apps", "blog", "book", "categories", "features", "integrations", "solutions", "templates", "check-email", "contact", "cookies", "dashboard", "forgot-password",
   "insights", "invite", "llms.txt", "llms-full.txt", "onboarding", "pricing", "privacy", "products",
   "reset-password", "robots.txt", "sign-in", "sign-up", "sitemap.xml", "terms", "tools", "two-factor", "w",
-  "_next", "favicon.ico", "icon.svg",
+  "_next", "favicon.ico", "icon.svg", "opengraph-image", "twitter-image",
   // legacy CodeIgniter URLs
   "ai", "category", "users", "home", "page", "pricing", "search", "billing", "payment", "admin",
   // kept back

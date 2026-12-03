@@ -18,7 +18,7 @@ export default function ToolsPage() {
   const groups = [...new Set(TOOLS.map((t) => t.category))].sort((a, b) => TOOLS.filter((t) => t.category === b).length - TOOLS.filter((t) => t.category === a).length);
   return (
     <>
-      <PageHero tint="#10b981" eyebrow={<><Sparkles className="size-4" />Free forever</>} title={<>{TOOLS.length} free online tools</>}
+      <PageHero tint="#10b981" eyebrow={<><Sparkles className="size-4" />Free forever</>} title={<>{TOOLS.length} free online tools{PRO_TOOLS.length > 0 ? <span className="block text-lg font-semibold text-[var(--muted)] sm:text-xl">plus {PRO_TOOLS.length} Pro tools on paid plans</span> : null}</>}
         intro="Handy tools that run entirely in your browser. No sign-up, and your data never leaves your device.">
         <ul className="mt-6 flex flex-wrap gap-2 text-sm">
           {[[UserX, "No account needed"], [ShieldCheck, "Runs on your device"], [Sparkles, "No ads, no limits"]].map(([I, t]) => {

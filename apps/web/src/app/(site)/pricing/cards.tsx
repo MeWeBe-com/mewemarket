@@ -34,11 +34,11 @@ export function PricingCards({ plans }: { plans: typeof PLANS }) {
             <div key={p.id} className={`relative flex flex-col rounded-2xl p-6 ${popular ? "bg-[#0b0f24] text-white shadow-[0_30px_60px_-20px_rgb(91_91_246/0.55)] ring-2 ring-accent lg:-my-3 lg:py-9" : "surface"}`}>
               {popular && <span className="absolute -top-3 left-6 rounded-full bg-gradient-to-r from-accent to-fuchsia-500 px-3 py-0.5 text-xs font-bold text-white shadow">Most popular</span>}
               <h3 className="text-lg font-bold">{p.name}</h3>
-              <p className="mt-4">
+              <p className="mt-4 whitespace-nowrap">
                 <span className="font-display text-5xl font-extrabold tracking-tight">${Number.isInteger(cents / 100) ? cents / 100 : (cents / 100).toFixed(2)}</span>
                 <span className={`text-sm ${popular ? "text-white/60" : "text-[var(--muted)]"}`}> / month</span>
               </p>
-              <p className={`mt-1 h-5 text-xs ${popular ? "text-white/60" : "text-[var(--muted)]"}`}>{p.priceMonthlyCents && yearly ? `$${p.priceYearlyCents / 100} billed yearly` : p.priceMonthlyCents ? "billed monthly" : "free forever"}</p>
+              <p className={`mt-1 h-5 text-xs ${popular ? "text-white/60" : "text-[var(--muted)]"}`}>{p.priceMonthlyCents && yearly ? `$${(p.priceYearlyCents / 100).toLocaleString("en-US")} billed yearly` : p.priceMonthlyCents ? "billed monthly" : "free forever"}</p>
               <ul className="mt-6 flex-1 space-y-2 text-sm">
                 {HIGHLIGHTS[p.id]?.map((h) => <li key={h} className="flex gap-2"><Check className={`mt-0.5 size-4 shrink-0 ${popular ? "text-emerald-400" : "text-emerald-500"}`} strokeWidth={3} />{h}</li>)}
               </ul>
