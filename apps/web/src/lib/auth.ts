@@ -20,6 +20,22 @@ const sendMail: typeof sendMailRaw = async (mail) => {
   else console.warn("[mail-guard] daily cap reached, account mail skipped");
 };
 
+/**
+ * Welcome e-mail (MM-P2-06), once per person, after their address is verified (or at sign-up for social accounts,
+ * which arrive verified). Fixed wording only: nothing the person typed is repeated. Goes through the same daily
+ * mail caps as other account mail. A Redis flag keeps it to one, even if the address is verified again later.
+ */
+async function sendWelcome(user: { id: string; email: string }) {
+  if (redis && !(await redis.set(`welcome-sent:${user.id}`, "1", "EX", 60 * 60 * 24 * 365, "NX"))) return;
+  await sendMail({
+    to: user.email,
+    subject: "Welcome to MeweMarket",
+    heading: "Welcome to MeweMarket",
+    body: "Your account is ready. Create your workspace, then add the apps your business runs on: each one opens with optional sample data so you can try it straight away. Your workspace starts with a 14-day Business trial, and the Free plan keeps 3 users and 3 apps free after that.\n\nIf you need a hand, reply to this e-mail or use the contact page.",
+    cta: { label: "Open MeweMarket", url: `${appUrl}/dashboard` },
+  }).catch((e) => console.error("[welcome] mail failed", (e as Error).message));
+}
+
 const social: Parameters<typeof betterAuth>[0]["socialProviders"] = {};
 if (process.env.GOOGLE_CLIENT_ID)
   social.google = { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET! };
@@ -105,6 +121,7 @@ export const auth = betterAuth({
   emailVerification: {
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
+    afterEmailVerification: async (user) => sendWelcome(user),
     sendVerificationEmail: async ({ user, url }) =>
       sendMail({
         // Fixed wording: nothing the sign-up form collected (e.g. the name) is repeated in the email.
@@ -114,6 +131,9 @@ export const auth = betterAuth({
       }),
   },
   socialProviders: social,
+  databaseHooks: {
+    user: { create: { after: async (user) => { if (user.emailVerified) await sendWelcome(user); } } },
+  },
   session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
   plugins: [
     organization({

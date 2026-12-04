@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Card } from "@/components/ui";
 import { requireWorkspace } from "@/lib/session";
+import { settingsOptions } from "@/lib/settings-options";
 import { WorkspaceSettingsForm } from "./form";
 
 function Section({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
@@ -27,7 +28,8 @@ export default async function SettingsPage({ params }: { params: Promise<{ slug:
         <Section title="General" body="Your workspace name, and how money, dates and times are shown in every app.">
           <Card className="p-6">
             <WorkspaceSettingsForm slug={slug} disabled={!manage}
-              values={{ name: workspace.name, currency: workspace.currency, timezone: workspace.timezone, locale: workspace.locale }} />
+              values={{ name: workspace.name, currency: workspace.currency, timezone: workspace.timezone, locale: workspace.locale }}
+              options={settingsOptions({ currency: workspace.currency, timezone: workspace.timezone, locale: workspace.locale })} />
           </Card>
         </Section>
         <Section title="Plan" body="Your subscription and what it includes.">
