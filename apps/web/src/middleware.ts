@@ -20,6 +20,18 @@ export function middleware(req: NextRequest) {
     const permanent = req.method === "GET" || req.method === "HEAD" ? 301 : 308;
     return NextResponse.redirect(`https://${CANONICAL_HOST}${pathname}${search}`, permanent);
   }
+  // Crawl-trap replays (6 Dec: 132 GETs a day on /sign-up?app=<slug>, all without a referrer, mostly one scraper):
+  // the app pages used to link there. A GET with ?app= but neither the app-page button's from=app marker nor an
+  // own-site referrer is sent, once, to that app's public page, which holds the real button. Clicks keep working.
+  if (pathname === "/sign-up" && req.method === "GET" && req.nextUrl.searchParams.has("app")) {
+    const appSlug = req.nextUrl.searchParams.get("app") ?? "";
+    const ref = req.headers.get("referer") ?? "";
+    const fromButton = req.nextUrl.searchParams.get("from") === "app";
+    if (!fromButton && !ref.startsWith(`https://${CANONICAL_HOST}/`)) {
+      const target = /^[a-z0-9-]{1,60}$/.test(appSlug) ? `/apps/${appSlug}` : "/apps";
+      return NextResponse.redirect(`https://${CANONICAL_HOST}${target}`, 301);
+    }
+  }
   // skipTrailingSlashRedirect is on so /insights/ keeps its slash; every other path drops it.
   if (pathname.length > 1 && pathname.endsWith("/") && !pathname.startsWith("/insights/")) {
     return NextResponse.redirect(new URL(pathname.replace(/\/+$/, "") + search, origin(req)), 308);

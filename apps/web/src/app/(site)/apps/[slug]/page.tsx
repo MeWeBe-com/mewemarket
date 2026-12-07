@@ -1,3 +1,4 @@
+import { APP_EXAMPLE } from "@/lib/app-example";
 import { APP_FAQ } from "@/lib/app-faq";
 import { clipDescription } from "@/lib/meta";
 import { SITE_ORIGIN, canonical } from "@/lib/canonical";
@@ -58,6 +59,18 @@ const SEARCH_TITLES: Record<string, string> = {
   bookmarks: "Free Team Bookmark Manager: Shared Links & Collections",
   "delivery-routes": "Free Delivery Routes Software: Drivers, Stops & Delivery Status",
   contracts: "Free Contract Management Software: Renewals, Key Dates & Obligations",
+  "policy-library": "Free Policy Management Software: Policies & Staff Sign-Off Records",
+  "compliance-checklist": "Free Compliance Checklist Software: Checks, Evidence & Due Dates",
+  "bank-reconciliation": "Free Bank Reconciliation Software: Match Statement Lines",
+  "training-records": "Free Training Records Software: Courses & Certificate Expiry",
+  "tenants-leases": "Free Tenant & Lease Management Software for Small Landlords",
+  "content-calendar": "Free Content Calendar: Plan Blog Posts, Videos & Newsletters",
+  "bug-tracker": "Free Bug Tracker: Bug Reports, Severity & Releases",
+  "meeting-notes": "Free Meeting Notes App: Agendas, Decisions & Action Items",
+  wiki: "Free Team Wiki: Simple Knowledge Base for Small Teams",
+  "table-orders": "Free Restaurant Table Ordering App: Orders, Tables & Kitchen Board",
+  "ip-register": "Free IP & Trademark Register: Renewal Dates & Fees",
+  "document-register": "Free Document Register: Versions, Owners & Review Dates",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -90,6 +103,7 @@ export default async function AppPage({ params }: { params: Promise<{ slug: stri
 
   const t = tone(app.category);
   const faq = APP_FAQ[app.slug] ?? [];
+  const example = APP_EXAMPLE[app.slug];
   // Hosted apps are not on the Free plan (hostedApps: 0), so only paid plans may be offered or called "included".
   const plansForApp = def?.hosted ? PLANS.filter((p) => p.limits.hostedApps !== 0) : PLANS;
   const includedLabel = def?.hosted ? `Included from the ${plansForApp[0]?.name ?? "Starter"} plan` : "Included in every plan";
@@ -130,9 +144,15 @@ export default async function AppPage({ params }: { params: Promise<{ slug: stri
           <aside className="surface p-6 shadow-[var(--shadow-lg)]">
             <p className="text-sm font-semibold" style={{ color: t.text }}>{includedLabel}</p>
             <p className="mt-1 text-sm text-[var(--muted)]">Add it to your workspace in one click, with optional sample data.</p>
-            <Link href={`/sign-up?app=${app.slug}`} className={`${BUTTON_BASE} ${BUTTON_PRIMARY} mt-5 h-12 w-full text-base`}>
-              Start using {app.name} <ArrowRight className="size-4" />
-            </Link>
+            {/* A GET form, not a link: crawlers follow one /sign-up?app=<slug> link per app page (crawl trap, 6 Dec:
+                132 hits a day, all without a referrer). People get the same URL when they click. */}
+            <form action="/sign-up" method="get" className="mt-5">
+              <input type="hidden" name="app" value={app.slug} />
+              <input type="hidden" name="from" value="app" />
+              <button type="submit" className={`${BUTTON_BASE} ${BUTTON_PRIMARY} h-12 w-full text-base`}>
+                Start using {app.name} <ArrowRight className="size-4" />
+              </button>
+            </form>
             <p className="mt-3 text-center text-xs text-[var(--muted)]">{def?.hosted ? "14-day Business trial" : "Free plan available · 14-day Business trial"}</p>
             <Link href="/sign-in" className="mt-2 block text-center text-sm font-medium text-accent hover:underline">Already have an account? Sign in</Link>
           </aside>
@@ -180,6 +200,42 @@ export default async function AppPage({ params }: { params: Promise<{ slug: stri
               ))}
             </div>
           </>
+        )}
+        {example && def && !comingSoon && (
+          <section className="mt-14">
+            <h2 className="text-2xl font-bold">Example: {example.title}</h2>
+            <p className="mt-2 max-w-3xl text-[var(--muted)]">{example.intro}</p>
+            <p className="mt-1 text-sm text-[var(--muted)]">Made-up names and figures, shown in the app&apos;s real lists and fields. Amounts appear in your workspace currency.</p>
+            {example.tables.map((tb) => {
+              const ent = def.entities.find((e) => e.key === tb.entity);
+              if (!ent) return null;
+              // Only columns that exist on the app's own list are shown.
+              const cols = tb.columns.map((k) => ent.fields.find((f) => f.key === k)).filter((f): f is NonNullable<typeof f> => !!f);
+              const show = (v: string | number | boolean | undefined, type: string) =>
+                v === undefined || v === "" ? "" : typeof v === "boolean" ? (v ? "Yes" : "No") : type === "money" && typeof v === "number" ? v.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : String(v);
+              return (
+                <div key={tb.entity} className="mt-6">
+                  <p className="font-semibold">{ent.plural}</p>
+                  <div className="surface mt-2 overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead className="text-[var(--muted)]">
+                        <tr>{cols.map((c) => <th key={c.key} scope="col" className={`whitespace-nowrap px-4 py-2.5 font-semibold ${c.type === "money" || c.type === "number" ? "text-right" : ""}`}>{c.label}</th>)}</tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+                        {tb.rows.map((row, i) => (
+                          <tr key={i}>{cols.map((c) => <td key={c.key} className={`px-4 py-2.5 ${c.type === "money" || c.type === "number" ? "text-right tabular-nums" : ""}`}>{show(row[c.key], c.type)}</td>)}</tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })}
+            <h3 className="mt-8 text-lg font-bold">How it works day to day</h3>
+            <ol className="mt-3 max-w-3xl list-decimal space-y-2 pl-5 leading-relaxed">
+              {example.steps.map((s) => <li key={s}>{s}</li>)}
+            </ol>
+          </section>
         )}
         {faq.length > 0 && (
           <section className="mt-14 max-w-3xl">

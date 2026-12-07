@@ -60,7 +60,7 @@ export const BATCH_A = [
   }),
   app({
     slug: "risk-register", name: "Risk Register", category: "business",
-    tagline: "List business risks, score them and track what you are doing about them.",
+    tagline: "List business risks, rate how likely and serious each one is, and track what you are doing about them.",
     description: "Write down what could go wrong, how likely and how serious it is, and who owns it. Record the steps you take to reduce each risk and when to review it.",
     features: ["Risks with likelihood and impact", "Risk owners and review dates", "Status board from identified to closed", "Mitigation actions with costs", "Review calendar"],
     entities: [

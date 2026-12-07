@@ -26,7 +26,7 @@ function Usage({ icon: Icon, label, used, max, color }: { icon: typeof Users; la
   );
 }
 
-export default async function BillingPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ success?: string; changed?: string; error?: string; plan?: string; interval?: string }> }) {
+export default async function BillingPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ success?: string; session_id?: string; changed?: string; error?: string; plan?: string; interval?: string }> }) {
   const { slug } = await params;
   const sp = await searchParams;
   const { workspace, role } = await requireWorkspace(slug);
@@ -43,7 +43,8 @@ export default async function BillingPage({ params, searchParams }: { params: Pr
     <>
       <h1 className="text-3xl font-extrabold">Plan & billing</h1>
       <p className="mt-1 text-[var(--muted)]">Your plan, what you're using, and how to upgrade.</p>
-      {sp.success && <TrackEvent name="purchase" />}
+      {/* Stripe's session id as transaction_id, so a reload or resend cannot count the purchase twice in GA4. */}
+      {sp.success && <TrackEvent name="purchase" params={/^cs_[A-Za-z0-9_]{10,200}$/.test(sp.session_id ?? "") ? { transaction_id: sp.session_id } : undefined} />}
       {sp.success && <div className="mt-4"><Alert tone="success">Thanks! Your plan is being updated. It can take a few seconds to show here.</Alert></div>}
       {sp.changed && <div className="mt-4"><Alert tone="success">Your plan has been changed. Stripe adjusts your next invoice for the days left. It can take a few seconds to show here.</Alert></div>}
       {sp.error && <div className="mt-4"><Alert>{sp.error}</Alert></div>}

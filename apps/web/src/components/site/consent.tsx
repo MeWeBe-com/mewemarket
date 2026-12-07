@@ -40,6 +40,30 @@ export function track(name: string, params?: Record<string, unknown>) {
   gtag()?.("event", name, params ?? {});
 }
 
+// Events sent on a form submit that leaves the site (begin_checkout → Stripe) are usually lost: GA4 batches hits
+// for a few seconds and the page is gone first. They are queued in localStorage (only when analytics was accepted,
+// so gtag exists) and sent from the next page load on mewemarket.com (playbook CHECKOUT_QUEUE rule).
+const QUEUE = "mewe_ga_queue";
+type Queued = { name: string; params?: Record<string, unknown>; t: number };
+
+function queueEvent(name: string, params?: Record<string, unknown>) {
+  if (typeof window === "undefined" || !gtag()) return;
+  try {
+    const q: Queued[] = JSON.parse(localStorage.getItem(QUEUE) ?? "[]");
+    q.push({ name, params, t: Date.now() });
+    localStorage.setItem(QUEUE, JSON.stringify(q.slice(-10)));
+  } catch { /* storage blocked */ }
+}
+
+/** Sends queued events once gtag is ready; events older than a day are dropped. */
+function flushQueue(): boolean {
+  if (!gtag()) return false;
+  let q: Queued[] = [];
+  try { q = JSON.parse(localStorage.getItem(QUEUE) ?? "[]"); localStorage.removeItem(QUEUE); } catch { return true; }
+  for (const e of q) if (e && typeof e.name === "string" && Date.now() - e.t < 86_400_000) track(e.name, e.params);
+  return true;
+}
+
 /** Fires one event when it mounts (once per page per session), e.g. purchase on the billing success page. */
 export function TrackEvent({ name, params }: { name: string; params?: Record<string, unknown> }) {
   useEffect(() => {
@@ -74,12 +98,19 @@ export function ConsentAndAnalytics() {
     const submit = (e: Event) => {
       const el = e.target as HTMLElement | null;
       const ev = el?.getAttribute?.("data-ga-event");
-      if (ev) track(ev, { plan: el!.getAttribute("data-ga-plan") ?? undefined });
+      if (ev) queueEvent(ev, { plan: el!.getAttribute("data-ga-plan") ?? undefined });
     };
     window.addEventListener(OPEN_EVENT, reopen);
     document.addEventListener("submit", submit, true);
     return () => { window.removeEventListener(OPEN_EVENT, reopen); document.removeEventListener("submit", submit, true); };
   }, []);
+
+  // Send anything queued on an earlier page (e.g. begin_checkout before the Stripe redirect) once gtag has loaded.
+  useEffect(() => {
+    if (choice !== "granted") return;
+    const timers = [0, 1500, 4000].map((ms) => setTimeout(() => { flushQueue(); }, ms));
+    return () => timers.forEach(clearTimeout);
+  }, [choice, pathname]);
 
   function decide(c: "granted" | "denied") {
     saveChoice(c);
