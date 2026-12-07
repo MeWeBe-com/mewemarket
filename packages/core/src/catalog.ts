@@ -12,6 +12,12 @@ export function appIsLive(slug: string) {
   return !isHostedApp(slug) || hostedAvailable(slug);
 }
 
+/**
+ * A category page worth indexing has at least this many live business apps (tools excluded). Below it (e.g. "ai",
+ * whose only other app is a hosted one that isn't running) the page is noindex and left out of the sitemap.
+ */
+export const MIN_APPS_TO_INDEX_CATEGORY = 2;
+
 /** The built-in app to offer while a hosted app's service is not running. */
 export const HOSTED_ALTERNATIVE: Record<string, string> = {
   crm: "contacts", invoices: "quick-invoices", projects: "simple-projects", helpdesk: "simple-helpdesk", bookings: "simple-bookings",

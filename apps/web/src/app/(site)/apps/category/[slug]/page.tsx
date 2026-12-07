@@ -1,5 +1,5 @@
 import { canonical } from "@/lib/canonical";
-import { CATEGORIES, getCategory, listCatalogApps } from "@mewe/core";
+import { CATEGORIES, getCategory, listCatalogApps, MIN_APPS_TO_INDEX_CATEGORY } from "@mewe/core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -16,7 +16,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const c = getCategory((await params).slug);
   if (!c) return {};
   const intro = CATEGORY_INTRO[c.slug];
+  // A category with only one live app (e.g. "ai" while AI Chat isn't running) is too thin to index.
+  const liveApps = (await listCatalogApps(c.slug)).filter((x) => x.tier === "app").length;
   return {
+    ...(liveApps < MIN_APPS_TO_INDEX_CATEGORY ? { robots: { index: false, follow: true } } : {}),
     alternates: canonical(`/apps/category/${c.slug}`),
     title: intro ? { absolute: `${intro.title} | MeweMarket` } : `${c.name} apps`,
     description: intro ? clipDescription(intro.intro) : `${c.blurb} Browse ${c.name.toLowerCase()} apps on MeweMarket.`,

@@ -2,6 +2,7 @@ import { applyStripeSubscription, claimStripeEvent, releaseStripeEvent } from "@
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { planFromPrice } from "@/lib/stripe-prices";
+import { isOurEvent } from "@/lib/stripe-venture";
 import { sql } from "@mewe/db";
 import { sendMail } from "@/lib/email";
 
@@ -67,6 +68,10 @@ export async function POST(req: Request) {
     event = stripe.webhooks.constructEvent(await req.text(), req.headers.get("stripe-signature") ?? "", secret);
   } catch {
     return new Response("Bad signature", { status: 400 });
+  }
+  // Shared Stripe account: other products' events get 200 and are never claimed or processed here.
+  if (!(await isOurEvent(event as never, async (id) => stripe!.subscriptions.retrieve(id) as never))) {
+    return Response.json({ received: true, ignored: "not mewemarket" });
   }
   if (!(await claimStripeEvent(event.id, event.type))) return Response.json({ duplicate: true });
   try {

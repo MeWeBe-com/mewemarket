@@ -87,7 +87,7 @@ export async function checkoutAction(slug: string, planId: string, interval: "mo
         message: "Sold by MeWeBe Limited (Company No. 13864849, England & Wales) for MeweMarket. By subscribing you agree to the [Terms of service](https://mewemarket.com/terms) and [Privacy policy](https://mewemarket.com/privacy). Cancel any time from Plan & billing.",
       },
     },
-    success_url: `${appUrl}/${slug}/billing?success=1`,
+    success_url: `${appUrl}/${slug}/billing?success=1&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${appUrl}/${slug}/billing`,
   });
   redirect(checkout.url!);
