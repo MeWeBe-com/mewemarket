@@ -18,7 +18,7 @@ export async function startLiveTestPayment() {
     mode: "payment",
     line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: 100, product_data: { name: "MeweMarket live payment test ($1)" } } }],
     customer_email: user.email,
-    metadata: { purpose: "live-payment-test", startedBy: user.id },
+    metadata: { venture: "mewemarket", purpose: "live-payment-test", startedBy: user.id },
     payment_intent_data: { description: "MeweMarket live payment test", metadata: { purpose: "live-payment-test" } },
     success_url: `${appUrl}/admin/stripe-test?paid={CHECKOUT_SESSION_ID}`,
     cancel_url: `${appUrl}/admin/stripe-test?cancelled=1`,
