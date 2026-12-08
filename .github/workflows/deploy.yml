@@ -148,7 +148,8 @@ jobs:
           BUILD="nice -n 10"; command -v taskset >/dev/null && BUILD="nice -n 10 taskset -c 0,1"
           # Serve on the port nginx already proxies mewemarket.com to (Hestia config), unless .env sets WEB_PORT.
           if [ -z "${WEB_PORT:-}" ]; then
-            WEB_PORT=$(grep -rhsoE 'proxy_pass +http://127\.0\.0\.1:[0-9]+' "$HOME"/conf/web/mewemarket.com/ 2>/dev/null | grep -oE '[0-9]+$' | sort -u | head -1)
+            # '|| true': under pipefail an unreadable or missing Hestia folder made grep exit 2 and ended the deploy silently.
+            WEB_PORT=$({ grep -rhsoE 'proxy_pass +http://127\.0\.0\.1:[0-9]+' "$HOME"/conf/web/mewemarket.com/ 2>/dev/null || true; } | grep -oE '[0-9]+$' | sort -u | head -1 || true)
           fi
           export WEB_PORT="${WEB_PORT:-${PORT:-3000}}"
           echo "==> Web port: $WEB_PORT"
