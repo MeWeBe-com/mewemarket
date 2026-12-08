@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, schema } from "@mewe/db";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { PLANS, TRIAL_DAYS, TRIAL_PLAN_ID } from "./plans";
 
 export type Role = "owner" | "admin" | "member" | "guest";
@@ -58,6 +58,20 @@ export async function updateWorkspaceSettings(
   input: { name?: string; currency?: string; timezone?: string; locale?: string },
 ) {
   await db.update(schema.workspaces).set(input).where(eq(schema.workspaces.id, workspaceId));
+}
+
+export type SignupSource = { app?: string; plan?: string; interval?: "month" | "year" };
+
+/**
+ * Remembers which public page a new workspace came from (an app page button or a paid plan on /pricing),
+ * so sign-ups can be counted per page from the database instead of guessed from the access log.
+ * Written once: a later call never overwrites it. Holds no personal data.
+ */
+export async function recordSignupSource(workspaceId: string, source: SignupSource) {
+  const value = { from: source.plan ? "pricing" : source.app ? "app" : "direct", ...source, at: new Date().toISOString() };
+  await db.update(schema.workspaces)
+    .set({ settings: sql`jsonb_set(${schema.workspaces.settings}, '{signup}', ${JSON.stringify(value)}::jsonb)` })
+    .where(and(eq(schema.workspaces.id, workspaceId), sql`${schema.workspaces.settings}->'signup' is null`));
 }
 
 export async function listMembers(workspaceId: string) {

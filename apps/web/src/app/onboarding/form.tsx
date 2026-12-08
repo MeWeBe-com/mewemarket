@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Alert, Button, Field, Input } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 import { isUsableWorkspaceSlug } from "@mewe/core/urls";
+import { recordSignupSourceAction } from "./actions";
 
 const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
 
@@ -32,6 +33,10 @@ export function CreateWorkspaceForm({ app, planQuery }: { app?: string; planQuer
       return setError(error?.message ?? "Could not create the workspace");
     }
     await authClient.organization.setActive({ organizationId: data.id });
+    if (app || planQuery) {
+      const q = new URLSearchParams(planQuery ?? "");
+      await recordSignupSourceAction(data.slug, { app, plan: q.get("plan") ?? undefined, interval: q.get("interval") ?? undefined }).catch(() => {});
+    }
     router.push(planQuery ? `/${data.slug}/billing?${planQuery}` : app ? `/${data.slug}/apps?app=${app}#${app}` : `/${data.slug}/apps`);
     router.refresh();
   }
