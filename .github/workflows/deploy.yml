@@ -28,6 +28,7 @@ on:
           - preflight          # read-only checks of the server (run this first)
           - deploy             # deploy the selected branch now
           - status             # services, health, disk, recent logs
+          - mail-test          # send one fixed-wording test email with the app's SMTP settings to <arg> (an email address)
           - inspect            # read-only: deploy folder, site folders, backup script and cron
           - capabilities       # read-only: what the server offers for running the hosted apps without Docker
           - backup-install     # install infra/backup-db.sh next to the app folder and run one test dump
@@ -312,6 +313,26 @@ jobs:
           docker ps --format '  docker: {{.Names}} {{.Status}}' 2>/dev/null | head -30
           echo "== Listening ports"
           (ss -ltnH 2>/dev/null || netstat -ltn 2>/dev/null) | awk '{print $4}' | sed 's/.*://' | sort -n | uniq | tr '\n' ' '; echo
+          SH
+
+      - name: Mail test
+        if: steps.ready.outputs.ok == 'true' && env.TASK == 'mail-test'
+        env:
+          ARG: ${{ github.event.inputs.arg }}
+        run: |
+          [[ "$ARG" =~ ^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || { echo "::error::arg must be one email address"; exit 1; }
+          ssh production "APP_DIR='$APP_DIR' TO='$ARG' bash -s" <<'SH'
+          set +e
+          cd "$APP_DIR" && set -a && . ./.env && set +a
+          cd apps/web && timeout 60 node -e '
+            const port = +(process.env.SMTP_PORT || 587);
+            const t = require("nodemailer").createTransport({ host: process.env.SMTP_HOST, port, secure: port === 465,
+              auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined });
+            const from = process.env.EMAIL_FROM || "MeweMarket <hello@mewemarket.com>";
+            t.sendMail({ from, to: process.env.TO, subject: "MeweMarket mail test",
+              text: "This is a test email from MeweMarket. No action is needed." })
+              .then((i) => console.log("SENT via", process.env.SMTP_HOST, "from", from, "| server replied:", i.response, "| id", i.messageId))
+              .catch((e) => console.log("SEND FAILED:", e.code || "", (e.message || "").slice(0, 300)));' 2>&1
           SH
 
       - name: Status
