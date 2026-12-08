@@ -13,5 +13,7 @@ const bySlug = new Map(APPS.map((a) => [a.slug, a]));
 
 export const getAppDef = (slug: string) => bySlug.get(slug) ?? null;
 export const getEntityDef = (app: string, entity: string) => getAppDef(app)?.entities.find((e) => e.key === entity) ?? null;
-// The featured six: the hosted CRM leads, and the simple Contacts & Deals app stays in the catalogue.
-export const CORE_SUITE_SLUGS = [...HOSTED_APPS, ...CORE_SUITE].map((a) => a.slug).filter((s) => !["contacts", "quick-invoices", "simple-projects", "simple-bookings"].includes(s));
+// The featured six on the home page: the built-in core suite (Contacts & Deals, Quick Invoices, Simple Projects,
+// Inventory & Orders, Team & HR, Simple Bookings), which always runs. Hosted apps are not featured: until their
+// service runs they are hidden, which left "Six apps every business needs" showing 2 cards.
+export const CORE_SUITE_SLUGS = CORE_SUITE.map((a) => a.slug);
