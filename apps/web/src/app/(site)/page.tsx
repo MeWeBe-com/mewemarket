@@ -19,7 +19,7 @@ const STEPS = [
 ];
 
 const FAQ = [
-  ["What is MeweMarket?", "One workspace with the business apps a small company needs: CRM, invoicing, projects, inventory, HR, bookings and a growing catalogue of more. Everything shares the same customers, team and data."],
+  ["What is MeweMarket?", "One workspace with the business apps a small company needs: contacts and deals, invoicing, projects, inventory, HR, bookings and a growing catalogue of more, under one sign-in and one subscription."],
   ["How many apps are there?", "Over 100 business apps across sales, finance, HR, healthcare, hospitality, education, property, logistics, legal, marketing and community groups, plus over 40 free online tools and Pro tools for paid plans. We add more every month."],
   ["Is there a free plan?", "Yes. The Free plan includes 3 users and 3 apps, forever. Every new workspace also gets a 14-day trial of the Business plan, with no card needed."],
   ["Can I bring my existing data?", "Yes. Import contacts, products and other records from CSV or Excel, by matching column names. You can export any list back to CSV at any time."],
@@ -50,7 +50,7 @@ export default async function HomePage() {
             Every app your business runs on. <span className="text-gradient">One workspace.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-[var(--muted)] sm:text-xl">
-            CRM, invoicing, projects, inventory, HR, bookings and {appCount - featured.length} more apps for every kind of business.
+            Contacts and deals, invoicing, projects, inventory, HR, bookings and {appCount - featured.length} more apps for every kind of business.
             One subscription, one login, all in your browser.
           </p>
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">

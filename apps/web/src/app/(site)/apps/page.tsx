@@ -7,7 +7,7 @@ import { PageHero } from "@/components/site/page-hero";
 export const revalidate = 3600;
 export const metadata: Metadata = { alternates: canonical("/apps"),
   title: "App catalogue",
-  description: "Browse business apps for CRM, invoicing, projects, inventory, HR, bookings, healthcare, hospitality and more. Install any app into your workspace in one click.",
+  description: "Browse business apps for contacts and deals, invoicing, projects, inventory, HR, bookings, healthcare, hospitality and more. Install any app into your workspace in one click.",
 };
 
 export default async function AppsPage() {

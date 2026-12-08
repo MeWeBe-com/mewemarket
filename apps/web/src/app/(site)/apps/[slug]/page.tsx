@@ -2,7 +2,7 @@ import { APP_EXAMPLE } from "@/lib/app-example";
 import { APP_FAQ } from "@/lib/app-faq";
 import { clipDescription } from "@/lib/meta";
 import { SITE_ORIGIN, canonical } from "@/lib/canonical";
-import { HOSTED_ALTERNATIVE, PLANS, RENAMED_APPS, appIsLive, getAppDef, getCatalogApp, getCategory, legacyAppDirSlug, listCatalogApps } from "@mewe/core";
+import { HOSTED_ALTERNATIVE, PLANS, RENAMED_APPS, appIsLive, getAppDef, getCatalogApp, getCategory, legacyAppDirSlug, listCatalogApps, retiredHostedTarget } from "@mewe/core";
 import { ArrowRight, CalendarDays, Check, Columns3, Sigma, Table2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -90,6 +90,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function AppPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const retired = retiredHostedTarget(slug);
+  if (retired) permanentRedirect(retired);
   const app = await getCatalogApp(slug);
   if (!app) {
     const moved = RENAMED_APPS[slug] ?? legacyAppDirSlug(slug);
