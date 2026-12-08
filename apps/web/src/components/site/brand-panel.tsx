@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { AppIcon } from "@/components/app-icon";
 
-const APPS = [["crm", "sales"], ["invoices", "finance"], ["projects", "business"], ["inventory", "logistics"], ["team-hr", "hr"], ["bookings", "customer-service"], ["clinic", "healthcare"], ["hotel", "hospitality"], ["campaigns", "marketing"]] as const;
+const APPS = [["contacts", "sales"], ["quick-invoices", "finance"], ["simple-projects", "business"], ["inventory", "logistics"], ["team-hr", "hr"], ["simple-bookings", "customer-service"], ["clinic", "healthcare"], ["hotel", "hospitality"], ["campaigns", "marketing"]] as const;
 
 /** Dark marketing panel beside the sign-in, sign-up and onboarding forms. */
 export function BrandPanel({ title = "Every app your business runs on, in one workspace.", points = ["Over 100 apps on one subscription", "Free plan forever, 14-day Business trial", "Import your spreadsheets in minutes"] }: { title?: string; points?: string[] }) {
