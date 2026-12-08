@@ -18,6 +18,15 @@ export function appIsLive(slug: string) {
  */
 export const MIN_APPS_TO_INDEX_CATEGORY = 2;
 
+/**
+ * Hosted apps retired by the no-Docker decision (4 Dec 2026): while one isn't running, its /apps page 301s to the
+ * built-in equivalent, or to /apps when there is none (E-Signatures, AI Chat).
+ */
+export function retiredHostedTarget(slug: string): string | null {
+  if (!isHostedApp(slug) || hostedAvailable(slug)) return null;
+  return HOSTED_ALTERNATIVE[slug] ? `/apps/${HOSTED_ALTERNATIVE[slug]}` : "/apps";
+}
+
 /** The built-in app to offer while a hosted app's service is not running. */
 export const HOSTED_ALTERNATIVE: Record<string, string> = {
   crm: "contacts", invoices: "quick-invoices", projects: "simple-projects", helpdesk: "simple-helpdesk", bookings: "simple-bookings",
@@ -82,21 +91,21 @@ export async function seedCatalog() {
 
 /** Slugs from earlier catalogue versions → current slug. */
 export const RENAMED_APPS: Record<string, string> = {
-  kanboard: "kanban-board", jorani: "leave-management", kimai: "time-tracking", "cal-com": "bookings", chatwoot: "helpdesk",
+  kanboard: "kanban-board", jorani: "leave-management", kimai: "time-tracking", "cal-com": "simple-bookings", chatwoot: "simple-helpdesk",
   "jitsi-meet": "video-meeting", excalidraw: "whiteboard", "snipe-it": "asset-register", bookstack: "wiki",
-  documenso: "e-signatures", listmonk: "mailing-lists", "uptime-kuma": "projects",
+  documenso: "contracts", listmonk: "mailing-lists", "uptime-kuma": "simple-projects",
 };
 
 // Old hosted demo folders (mewemarket.com/apps/<dir>/...) → new app slug.
 const LEGACY_APP_DIRS: Record<string, string> = {
-  kanboard: "kanban-board", jorani: "leave-management", "inventory-management-system": "inventory", "client-management-system": "crm",
+  kanboard: "kanban-board", jorani: "leave-management", "inventory-management-system": "inventory", "client-management-system": "contacts",
   "inventory-system": "inventory", companyexpense: "expense-tracker", hms: "clinic", visiopath: "clinic", "hotel-management-system": "hotel",
-  "logic-invoice": "invoices", invoicesystem: "invoices", wis: "inventory", snaptime: "time-tracking", phpqrcode: "qr-code-generator",
+  "logic-invoice": "quick-invoices", invoicesystem: "quick-invoices", wis: "inventory", snaptime: "time-tracking", phpqrcode: "qr-code-generator",
   dbdiagram: "db-diagram", draw: "whiteboard", wireframer: "whiteboard", "video-conferencing": "video-meeting", videochat: "video-meeting",
-  "screen-sharing": "video-meeting", "web broadcasting": "video-meeting", timestampconverter: "timestamp-converter", crmsystem: "crm",
-  payrollsystem: "payroll-attendance", "employee_management_system": "team-hr", "ems-system": "team-hr", "task-management-system": "projects",
-  "task_management_system": "projects", "asset-management-system": "asset-register", pos: "inventory", "inventory-system-2": "inventory",
-  frontaccounting: "invoices", hmis: "clinic", "hotel-management": "hotel",
+  "screen-sharing": "video-meeting", "web broadcasting": "video-meeting", timestampconverter: "timestamp-converter", crmsystem: "contacts",
+  payrollsystem: "payroll-attendance", "employee_management_system": "team-hr", "ems-system": "team-hr", "task-management-system": "simple-projects",
+  "task_management_system": "simple-projects", "asset-management-system": "asset-register", pos: "inventory", "inventory-system-2": "inventory",
+  frontaccounting: "quick-invoices", hmis: "clinic", "hotel-management": "hotel",
 };
 
 export function legacyAppDirSlug(dir: string) {
