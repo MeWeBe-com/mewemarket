@@ -142,7 +142,10 @@ jobs:
           # can save them 664, so every deploy puts them back to 640 (the nightly backup job does the same).
           for f in .env apps/web/.env apps/worker/.env; do [ -f "$f" ] && [ -O "$f" ] && chmod 640 "$f"; done
           echo "==> .env permissions: $(stat -c '%a %U:%G %n' .env apps/web/.env 2>/dev/null | tr '\n' ' ')"
+          # Name the failing line (number only: the command could hold a secret from .env).
+          trap 'echo "!! Deploy stopped at line $LINENO (source: ${BASH_SOURCE[0]:-deploy script}), exit $?"' ERR
           set -a; . ./.env; set +a
+          echo "==> .env loaded"
           export NODE_ENV=production
           # Heavy Next.js build: at most 2 CPUs, nice 10 (taskset when available).
           BUILD="nice -n 10"; command -v taskset >/dev/null && BUILD="nice -n 10 taskset -c 0,1"
