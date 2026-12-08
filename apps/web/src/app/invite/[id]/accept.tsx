@@ -1,4 +1,5 @@
 "use client";
+import { friendlyAuthError } from "@/lib/auth-errors";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Alert, Button } from "@/components/ui";
@@ -16,7 +17,7 @@ export function AcceptInvite({ id, slug }: { id: string; slug: string }) {
       : await authClient.organization.rejectInvitation({ invitationId: id });
     if (error) {
       setPending(false);
-      return setError(error.message ?? "Something went wrong");
+      return setError(friendlyAuthError(error, "Something went wrong. Please try again."));
     }
     router.push(accept ? `/${slug}` : "/dashboard");
     router.refresh();

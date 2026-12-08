@@ -1,4 +1,5 @@
 "use client";
+import { friendlyAuthError } from "@/lib/auth-errors";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Alert, Button, Field, Input, TextLink } from "@/components/ui";
@@ -17,7 +18,7 @@ function ResetForm() {
     setPending(true);
     const { error } = await authClient.resetPassword({ newPassword: String(new FormData(e.currentTarget).get("password")), token: token! });
     setPending(false);
-    if (error) return setError(error.message ?? "Reset failed");
+    if (error) return setError(friendlyAuthError(error, "Reset failed. Please try again."));
     router.push("/sign-in");
   }
 

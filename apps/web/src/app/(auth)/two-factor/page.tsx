@@ -1,4 +1,5 @@
 "use client";
+import { friendlyAuthError } from "@/lib/auth-errors";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Alert, Button, Field, Input } from "@/components/ui";
@@ -20,7 +21,7 @@ export default function TwoFactorPage() {
       ? await authClient.twoFactor.verifyBackupCode({ code, trustDevice })
       : await authClient.twoFactor.verifyTotp({ code, trustDevice });
     setPending(false);
-    if (error) return setError(error.message ?? "Invalid code");
+    if (error) return setError(friendlyAuthError(error, "Invalid code"));
     router.push("/dashboard");
     router.refresh();
   }

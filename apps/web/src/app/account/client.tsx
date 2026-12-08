@@ -1,4 +1,5 @@
 "use client";
+import { friendlyAuthError } from "@/lib/auth-errors";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import QRCode from "react-qr-code";
@@ -14,7 +15,7 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
     <form className="space-y-4" onSubmit={async (e) => {
       e.preventDefault();
       const { error } = await authClient.updateUser({ name: String(new FormData(e.currentTarget).get("name")) });
-      setMsg(error ? { tone: "error", text: error.message ?? "Update failed" } : { tone: "success", text: "Profile updated." });
+      setMsg(error ? { tone: "error", text: friendlyAuthError(error, "Update failed") } : { tone: "success", text: "Profile updated." });
       router.refresh();
     }}>
       <h2 className="text-lg font-bold">Profile</h2>
@@ -37,7 +38,7 @@ export function PasswordForm() {
         currentPassword: String(f.get("current")), newPassword: String(f.get("next")), revokeOtherSessions: true,
       });
       if (!error) form.reset();
-      setMsg(error ? { tone: "error", text: error.message ?? "Could not change password" } : { tone: "success", text: "Password changed. Other devices were signed out." });
+      setMsg(error ? { tone: "error", text: friendlyAuthError(error, "Could not change password") } : { tone: "success", text: "Password changed. Other devices were signed out." });
     }}>
       <h2 className="text-lg font-bold">Password</h2>
       {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
@@ -59,7 +60,7 @@ export function TwoFactorSetup({ enabled }: { enabled: boolean }) {
     setError(null);
     if (enabled) {
       const { error } = await authClient.twoFactor.disable({ password });
-      if (error) return setError(error.message ?? "Could not disable");
+      if (error) return setError(friendlyAuthError(error, "Could not disable"));
       setStep("idle");
       return router.refresh();
     }
@@ -72,7 +73,7 @@ export function TwoFactorSetup({ enabled }: { enabled: boolean }) {
 
   async function verify(code: string) {
     const { error } = await authClient.twoFactor.verifyTotp({ code });
-    if (error) return setError(error.message ?? "Invalid code");
+    if (error) return setError(friendlyAuthError(error, "Invalid code"));
     setStep("idle");
     router.refresh();
   }

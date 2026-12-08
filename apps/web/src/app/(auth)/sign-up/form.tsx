@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Alert, Button, Field, Input, TextLink } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
+import { friendlyAuthError } from "@/lib/auth-errors";
 
 // `next` (e.g. an invite link) wins over onboarding, so invited people join the team after verifying.
 // `planQuery` ("plan=starter&interval=month") carries a paid plan from /pricing through onboarding to the card form.
@@ -26,7 +27,7 @@ export function SignUpForm({ app, next, planQuery }: { app?: string; next?: stri
       name: String(f.get("name")), email, password: String(f.get("password")), callbackURL: next ?? onboardingUrl(app, planQuery),
     });
     setPending(false);
-    if (error) return setError(error.message ?? "Sign up failed");
+    if (error) return setError(friendlyAuthError(error, "Sign up failed. Please try again."));
     router.push(`/check-email?email=${encodeURIComponent(email)}`);
   }
 

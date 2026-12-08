@@ -61,6 +61,9 @@ export const auth = betterAuth({
   },
   appName: "MeweMarket",
   baseURL: appUrl,
+  // Requests from www (if one ever gets past the www -> apex redirect) must not fail Better Auth's origin check
+  // with a bare 403: a visitor from ChatGPT hit that on sign-up five times and left.
+  trustedOrigins: [...new Set([appUrl, new URL(appUrl).origin, "https://mewemarket.com", "https://www.mewemarket.com"])],
   secret: process.env.AUTH_SECRET,
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -120,6 +123,9 @@ export const auth = betterAuth({
   },
   emailVerification: {
     sendOnSignUp: true,
+    // Signing in to an unverified account sends a fresh link (so "We've sent you a new link" is true).
+    // The daily mail caps in mail-guard still apply.
+    sendOnSignIn: true,
     autoSignInAfterVerification: true,
     afterEmailVerification: async (user) => sendWelcome(user),
     sendVerificationEmail: async ({ user, url }) =>
