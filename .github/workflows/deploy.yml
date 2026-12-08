@@ -330,6 +330,12 @@ jobs:
           echo "== Mail settings in the running web process"
           pm2 jlist 2>/dev/null | python3 -c 'import json,sys; [print("  ", p["name"], {k: p["pm2_env"].get(k) for k in ("SMTP_HOST","SMTP_USER","EMAIL_FROM")}) for p in json.load(sys.stdin) if p["name"] in ("web","worker")]'
           echo "== Recent mail log lines"; grep -hiE 'smtp|mail|EAUTH|535' ~/.pm2/logs/web-*.log ~/.pm2/logs/worker-*.log 2>/dev/null | tail -15
+          echo "== SMTP login test (same settings as the app; sends nothing)"
+          (cd apps/web && timeout 30 node -e '
+            const t = require("nodemailer").createTransport({ host: process.env.SMTP_HOST, port: +(process.env.SMTP_PORT || 587),
+              secure: +(process.env.SMTP_PORT || 587) === 465, auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined });
+            t.verify().then(() => console.log("SMTP login OK:", process.env.SMTP_HOST, process.env.SMTP_USER))
+              .catch((e) => console.log("SMTP login FAILED:", e.code || "", (e.message || "").slice(0, 300)));' 2>&1 | grep -v "^$") || echo "SMTP test did not run"
           echo "== nginx upstream for mewemarket.com (Hestia user configs)"
           grep -rhsE 'proxy_pass|listen|server_name' "$HOME"/conf/web/mewemarket.com/*.conf "$HOME"/conf/web/mewemarket.com/*nginx* /home/*/conf/web/mewemarket.com/* 2>/dev/null | sort -u | head -20
           echo "== via nginx with Host header"
