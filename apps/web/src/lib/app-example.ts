@@ -405,4 +405,229 @@ export const APP_EXAMPLE: Record<string, AppExample> = {
       "Plan housekeeping room by room and move each task from To do to Done and Inspected.",
     ],
   },
+  "vet-clinic": {
+    title: "a morning at a one-vet village practice",
+    intro: "A small practice with one vet and a receptionist keeps each pet with its owner, books the morning's appointments and watches which vaccinations are coming due.",
+    tables: [
+      {
+        entity: "pet",
+        columns: ["name", "owner", "species", "breed", "weight_kg"],
+        rows: [
+          { name: "Biscuit", owner: "Helen Marsh", species: "Dog", breed: "Border terrier", weight_kg: 7.2 },
+          { name: "Mango", owner: "Tariq Aziz", species: "Cat", breed: "Domestic shorthair", weight_kg: 4.1 },
+          { name: "Clover", owner: "Helen Marsh", species: "Rabbit", breed: "Mini lop", weight_kg: 1.8 },
+        ],
+      },
+      {
+        entity: "appointment",
+        columns: ["pet", "when", "vet", "reason", "status"],
+        rows: [
+          { pet: "Biscuit", when: "Wed 9 Dec, 09:00", vet: "Dr Rowe", reason: "Annual booster", status: "Seen" },
+          { pet: "Mango", when: "Wed 9 Dec, 09:30", vet: "Dr Rowe", reason: "Limping on back leg", status: "Checked in" },
+          { pet: "Clover", when: "Wed 9 Dec, 10:15", vet: "Dr Rowe", reason: "Nail trim and check", status: "Booked" },
+        ],
+      },
+      {
+        entity: "vaccination",
+        columns: ["vaccine", "pet", "given_on", "next_due"],
+        rows: [
+          { vaccine: "Annual booster", pet: "Biscuit", given_on: "9 Dec 2026", next_due: "9 Dec 2027" },
+          { vaccine: "Cat flu and enteritis", pet: "Mango", given_on: "14 Jan 2026", next_due: "14 Jan 2027" },
+        ],
+      },
+    ],
+    steps: [
+      "Add each owner once, then their pets with species, breed, weight and microchip number.",
+      "Book appointments on the calendar and move them along the board: Booked, Checked in, Seen, Cancelled or No-show.",
+      "Record each consultation with findings, treatment and itemised charges; the consultations list adds up the charges.",
+      "Record each vaccination with the date given and the next due date; due dates show on a calendar so you can see which are coming up.",
+    ],
+  },
+  school: {
+    title: "a school day at a small primary school",
+    intro: "A school office with two classes keeps each pupil's guardian details, takes the morning's attendance and records grades at the end of each assessment.",
+    tables: [
+      {
+        entity: "class_group",
+        columns: ["name", "year_level", "teacher", "room", "capacity"],
+        rows: [
+          { name: "Oak class", year_level: "Year 3", teacher: "Mrs Hartley", room: "Room 2", capacity: 24 },
+          { name: "Willow class", year_level: "Year 5", teacher: "Mr Osei", room: "Room 4", capacity: 26 },
+        ],
+      },
+      {
+        entity: "student",
+        columns: ["name", "class_group", "guardian_name", "status"],
+        rows: [
+          { name: "Maya Fenwick", class_group: "Oak class", guardian_name: "Laura Fenwick", status: "Enrolled" },
+          { name: "Samir Rahman", class_group: "Oak class", guardian_name: "Yusuf Rahman", status: "Enrolled" },
+          { name: "Isla Doyle", class_group: "Willow class", guardian_name: "Sean Doyle", status: "Enrolled" },
+        ],
+      },
+      {
+        entity: "attendance",
+        columns: ["student", "date", "status", "note"],
+        rows: [
+          { student: "Maya Fenwick", date: "9 Dec", status: "Present", note: "" },
+          { student: "Samir Rahman", date: "9 Dec", status: "Late", note: "Arrived 09:20, dentist" },
+          { student: "Isla Doyle", date: "9 Dec", status: "Excused", note: "Parent phoned, unwell" },
+        ],
+      },
+    ],
+    steps: [
+      "Set up each class with its teacher, room and capacity, then add each student with guardian contact details and put them in a class.",
+      "Take attendance each day as Present, Late, Absent or Excused, with a note where needed; attendance shows on a calendar by date and on a board by status.",
+      "Record grades by subject, assessment and term, with a score and comments.",
+      "Export any list to CSV, for example a class list or a term's grades.",
+    ],
+  },
+  "music-lessons": {
+    title: "a week for a piano and violin teacher",
+    intro: "One teacher working from a home studio keeps each student's instrument and term fee, books the week's lessons and enters a student for a grade exam.",
+    tables: [
+      {
+        entity: "student",
+        columns: ["name", "instrument", "level", "parent_name", "term_fee"],
+        rows: [
+          { name: "Freya Lindqvist", instrument: "Piano", level: "Grade 3", parent_name: "Karin Lindqvist", term_fee: 240 },
+          { name: "Noah Pearce", instrument: "Violin", level: "Beginner", parent_name: "Gemma Pearce", term_fee: 180 },
+          { name: "Dev Malhotra", instrument: "Piano", level: "Grade 5", parent_name: "", term_fee: 300 },
+        ],
+      },
+      {
+        entity: "lesson",
+        columns: ["student", "when", "teacher", "status", "pieces_covered"],
+        rows: [
+          { student: "Freya Lindqvist", when: "Mon 7 Dec, 16:00", teacher: "Miss Abbott", status: "Taught", pieces_covered: "Scales, first exam piece" },
+          { student: "Noah Pearce", when: "Tue 8 Dec, 16:30", teacher: "Miss Abbott", status: "Make-up needed", pieces_covered: "" },
+          { student: "Dev Malhotra", when: "Thu 10 Dec, 18:00", teacher: "Miss Abbott", status: "Scheduled", pieces_covered: "" },
+        ],
+      },
+      {
+        entity: "exam",
+        columns: ["student", "grade_level", "exam_date", "result"],
+        rows: [{ student: "Freya Lindqvist", grade_level: "Grade 3 piano", exam_date: "18 Mar", result: "Entered" }],
+      },
+    ],
+    steps: [
+      "Add each student with their instrument, level, parent's name and term fee; the students list adds up the term fees.",
+      "Book lessons on the calendar and move them along the board: Scheduled, Taught, Cancelled or Make-up needed.",
+      "After each lesson, note the pieces covered and write practice notes for the week.",
+      "Record grade exams with the date, result and mark, and plan recitals with the venue and number of performers; both show on a calendar.",
+    ],
+  },
+  "restaurant-reservations": {
+    title: "a Friday evening at a small bistro",
+    intro: "A bistro with a handful of tables writes down the evening's bookings, gives each party a table and keeps a note of its regulars and their dietary needs.",
+    tables: [
+      {
+        entity: "table",
+        columns: ["name", "seats", "area"],
+        rows: [
+          { name: "Table 1", seats: 2, area: "Window" },
+          { name: "Table 4", seats: 4, area: "Main room" },
+          { name: "Table 7", seats: 8, area: "Private room" },
+        ],
+      },
+      {
+        entity: "diner",
+        columns: ["name", "dietary_notes", "regular", "visits"],
+        rows: [
+          { name: "Olivia Grant", dietary_notes: "Vegetarian", regular: true, visits: 9 },
+          { name: "Peter Novak", dietary_notes: "", regular: false, visits: 1 },
+          { name: "Rashida Begum", dietary_notes: "Nut allergy in party", regular: true, visits: 5 },
+        ],
+      },
+      {
+        entity: "booking",
+        columns: ["diner", "when", "party_size", "table", "occasion", "status"],
+        rows: [
+          { diner: "Olivia Grant", when: "Fri 11 Dec, 18:30", party_size: 2, table: "Table 1", occasion: "Anniversary", status: "Seated" },
+          { diner: "Peter Novak", when: "Fri 11 Dec, 19:00", party_size: 4, table: "Table 4", occasion: "None", status: "Confirmed" },
+          { diner: "Rashida Begum", when: "Fri 11 Dec, 19:30", party_size: 8, table: "Table 7", occasion: "Birthday", status: "Requested" },
+        ],
+      },
+    ],
+    steps: [
+      "List your tables once with their seats and area; the tables list adds up the seats.",
+      "Enter each booking with the diner, time, party size, table and occasion.",
+      "Bookings show on a calendar and move along the board from Requested to Confirmed, Seated and Completed; the bookings list adds up the party sizes, so you can see the covers booked.",
+      "Keep each diner's dietary notes, tick your regulars and note how many times they have visited.",
+    ],
+  },
+  "sports-club": {
+    title: "a weekend at a village football club",
+    intro: "A volunteer-run club with two teams keeps its player register, puts the weekend's fixtures and training on a calendar and records results and match fees afterwards.",
+    tables: [
+      {
+        entity: "team",
+        columns: ["name", "age_group", "coach", "league"],
+        rows: [
+          { name: "Under 12s", age_group: "U12", coach: "Coach Ridley", league: "District junior league" },
+          { name: "First team", age_group: "Adult", coach: "Coach Banda", league: "County division two" },
+        ],
+      },
+      {
+        entity: "player",
+        columns: ["name", "team", "position", "registered"],
+        rows: [
+          { name: "Alfie Thornton", team: "Under 12s", position: "Goalkeeper", registered: true },
+          { name: "Kofi Mensah", team: "First team", position: "Midfield", registered: true },
+          { name: "Ryan Castle", team: "First team", position: "Defender", registered: false },
+        ],
+      },
+      {
+        entity: "fixture",
+        columns: ["opponent", "team", "when", "venue", "type", "result", "score", "match_fees"],
+        rows: [
+          { opponent: "Millbrook Rovers", team: "Under 12s", when: "Sat 12 Dec, 10:00", venue: "Home", type: "League", result: "Win", score: "3-1", match_fees: 36 },
+          { opponent: "Ashdown Athletic", team: "First team", when: "Sat 12 Dec, 14:00", venue: "Away", type: "Cup", result: "Draw", score: "2-2", match_fees: 70 },
+          { opponent: "Training session", team: "First team", when: "Tue 15 Dec, 19:00", venue: "Home", type: "Training", result: "Not played", score: "", match_fees: 0 },
+        ],
+      },
+    ],
+    steps: [
+      "Set up each team with its age group, coach and league, then register players with their position, emergency contact and medical notes.",
+      "Put fixtures and training on the calendar with the team, venue and type.",
+      "After the match, enter the score and move the fixture on the board from Not played to Win, Draw, Loss or Postponed.",
+      "Enter the match fees collected for each fixture; the fixtures list adds them up, and any list can be exported to CSV.",
+    ],
+  },
+  courses: {
+    title: "a term at a small adult learning centre",
+    intro: "A training centre with two tutors lists the term's courses, enrols students as they sign up and schedules each week's sessions.",
+    tables: [
+      {
+        entity: "course",
+        columns: ["title", "instructor", "level", "start_date", "capacity", "fee", "delivery"],
+        rows: [
+          { title: "Bookkeeping basics", instructor: "Janet Poole", level: "Beginner", start_date: "11 Jan", capacity: 12, fee: 180, delivery: "In person" },
+          { title: "Spreadsheets: next steps", instructor: "Adeel Qureshi", level: "Intermediate", start_date: "13 Jan", capacity: 10, fee: 150, delivery: "Blended" },
+        ],
+      },
+      {
+        entity: "enrolment",
+        columns: ["student", "course", "enrolled_on", "amount_paid", "status", "certificate_issued"],
+        rows: [
+          { student: "Naomi Fletcher", course: "Bookkeeping basics", enrolled_on: "1 Dec", amount_paid: 180, status: "Enrolled", certificate_issued: false },
+          { student: "Callum Reyes", course: "Bookkeeping basics", enrolled_on: "3 Dec", amount_paid: 90, status: "Enrolled", certificate_issued: false },
+          { student: "Mei Tanaka", course: "Spreadsheets: next steps", enrolled_on: "", amount_paid: 0, status: "Enquired", certificate_issued: false },
+        ],
+      },
+      {
+        entity: "session",
+        columns: ["topic", "course", "when", "location", "attendees"],
+        rows: [
+          { topic: "Week 1: income and expenses", course: "Bookkeeping basics", when: "Mon 11 Jan, 18:30", location: "Room A", attendees: 0 },
+          { topic: "Week 1: formulas refresher", course: "Spreadsheets: next steps", when: "Wed 13 Jan, 18:30", location: "Room B", attendees: 0 },
+        ],
+      },
+    ],
+    steps: [
+      "List each course with its instructor, level, dates, capacity, fee and how it is delivered; start dates show on a calendar.",
+      "Add your students and enrol them on a course, then move each enrolment along the board from Enquired to Enrolled, In progress and Completed.",
+      "Note the amount paid on each enrolment (the app does not take payments itself); the enrolments list adds up the amounts, and you can tick when a certificate has been issued.",
+      "Put sessions on the calendar with the topic and location and fill in the number of attendees afterwards; the sessions list adds up attendees.",
+    ],
+  },
 };
