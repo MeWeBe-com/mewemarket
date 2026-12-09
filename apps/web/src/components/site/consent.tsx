@@ -1,7 +1,7 @@
 "use client";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Google Analytics 4, only after the visitor accepts (UK PECR/GDPR): with no choice or "Reject", gtag.js is
 // never requested and no _ga cookies are set. Mounted in the root layout so sign-up and checkout conversions
@@ -80,14 +80,49 @@ export function TrackEvent({ name, params }: { name: string; params?: Record<str
   return null;
 }
 
-// Pages where the banner would sit on top of a form (MM-P1-06): it is not shown there. A choice made on the
-// public site still applies everywhere, and with no choice nothing is loaded.
-const NO_BANNER = /^\/(sign-in|sign-up|onboarding|forgot-password|reset-password|check-email|two-factor|invite|w)(\/|$)/;
+// The banner is shown on the public site pages only. Sign-in, sign-up, onboarding and every workspace page
+// (served at /<workspace>/..., including billing and checkout start) never get it, so it can't sit on a form or
+// a checkout button (MM-P1-06, founder rule 9 Dec). A choice made on the public site still applies everywhere,
+// and with no choice nothing is loaded.
+const BANNER_PAGES = /^\/(about|apps|contact|cookies|pricing|privacy|terms|tools|insights)?(\/|$)/;
+
+// Main buttons the banner must never cover (founder rule, 9 Dec): sign-up links and checkout buttons in the page
+// body, plus anything marked data-main-cta. Header and footer links don't count.
+const MAIN_CTA = 'a[href^="/sign-up"]:not(header *):not(footer *), [data-main-cta], form[data-ga-event] button';
+
+const overlaps = (r: DOMRect, top: number, bottom: number) => r.width > 0 && r.top < bottom && r.bottom > top;
 
 export function ConsentAndAnalytics() {
   const pathname = usePathname() ?? "/";
   const [choice, setChoice] = useState<Choice>(null);
   const [open, setOpen] = useState(false);
+  const [place, setPlace] = useState<"bottom" | "top" | "hidden">("bottom");
+  const bar = useRef<HTMLDivElement>(null);
+  const showBanner = open && BANNER_PAGES.test(pathname);
+
+  // Sits at the bottom of the screen unless a main button is underneath it there; then it moves to the top, and
+  // back once the bottom is clear. Re-checked on scroll, resize and page change.
+  useEffect(() => {
+    if (!showBanner) return;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const h = bar.current?.getBoundingClientRect().height ?? 0;
+      if (!h) return;
+      const ctas = [...document.querySelectorAll(MAIN_CTA)].map((el) => el.getBoundingClientRect());
+      const bottomBusy = ctas.some((r) => overlaps(r, innerHeight - h, innerHeight));
+      const topBusy = ctas.some((r) => overlaps(r, 0, h));
+      // Both edges busy (e.g. a row of plan buttons near the top and another button near the bottom): step aside
+      // until a scroll frees one of them, rather than cover a button.
+      setPlace(!bottomBusy ? "bottom" : !topBusy ? "top" : "hidden");
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(check); };
+    check();
+    const late = setTimeout(check, 500); // fonts and images can move buttons after the first paint
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", schedule);
+    return () => { cancelAnimationFrame(frame); clearTimeout(late); removeEventListener("scroll", schedule); removeEventListener("resize", schedule); };
+  }, [showBanner, pathname]);
 
   useEffect(() => {
     const c = readChoice();
@@ -140,8 +175,8 @@ export function ConsentAndAnalytics() {
           `}</Script>
         </>
       )}
-      {open && !NO_BANNER.test(pathname) && (
-        <div role="dialog" aria-label="Cookie choices" className="fixed inset-x-0 bottom-0 z-50 p-2 sm:p-4">
+      {showBanner && (
+        <div ref={bar} role="dialog" aria-label="Cookie choices" className={`fixed inset-x-0 z-50 p-2 sm:p-4 ${place === "top" ? "top-0" : "bottom-0"} ${place === "hidden" ? "invisible pointer-events-none" : ""}`}>
           <div className="mx-auto flex max-w-3xl flex-row items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs shadow-xl sm:gap-3 sm:rounded-2xl sm:p-4 sm:text-sm">
             <p className="flex-1 text-[var(--muted)]">
               We'd like to use Google Analytics cookies to see which pages are useful. They're only set if you accept.{" "}

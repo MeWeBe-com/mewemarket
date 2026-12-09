@@ -151,7 +151,7 @@ export default async function AppPage({ params }: { params: Promise<{ slug: stri
             <form action="/sign-up" method="get" className="mt-5">
               <input type="hidden" name="app" value={app.slug} />
               <input type="hidden" name="from" value="app" />
-              <button type="submit" className={`${BUTTON_BASE} ${BUTTON_PRIMARY} h-12 w-full text-base`}>
+              <button type="submit" data-main-cta className={`${BUTTON_BASE} ${BUTTON_PRIMARY} h-12 w-full text-base`}>
                 Start using {app.name} <ArrowRight className="size-4" />
               </button>
             </form>
