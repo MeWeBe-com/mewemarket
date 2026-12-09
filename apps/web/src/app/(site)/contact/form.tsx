@@ -1,10 +1,18 @@
 "use client";
 import { useActionState } from "react";
 import { Alert, Button, Field, Input } from "@/components/ui";
-import { sendContact } from "./actions";
+import { sendContact, type ContactState } from "./actions";
 
 export function ContactForm() {
-  const [state, action, pending] = useActionState(sendContact, null);
+  // A page left open across a deploy points at a server action that no longer exists ("Failed to find Server Action").
+  // Catch that (and any network failure) and ask the visitor to reload, instead of a 500 / error page.
+  const [state, action, pending] = useActionState(async (prev: ContactState, form: FormData): Promise<ContactState> => {
+    try {
+      return await sendContact(prev, form);
+    } catch {
+      return { ok: false, error: "This page is out of date. Please reload it and send your message again." };
+    }
+  }, null);
   if (state?.ok) return <Alert tone="success">Thanks! We&apos;ve got your message and will reply within one working day.</Alert>;
   return (
     <form action={action} className="space-y-4">
