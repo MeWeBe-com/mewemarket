@@ -28,7 +28,9 @@ export function SignUpForm({ app, next, planQuery }: { app?: string; next?: stri
     });
     setPending(false);
     if (error) return setError(friendlyAuthError(error, "Sign up failed. Please try again."));
-    router.push(`/check-email?email=${encodeURIComponent(email)}`);
+    // Keep the address out of the URL (access logs, Cloudflare, browser history): the next page reads it from this tab only.
+    try { sessionStorage.setItem("mm_check_email", email); } catch {}
+    router.push("/check-email");
   }
 
   return (
