@@ -176,8 +176,8 @@ export function ConsentAndAnalytics() {
         </>
       )}
       {showBanner && (
-        <div ref={bar} role="dialog" aria-label="Cookie choices" className={`fixed inset-x-0 z-50 p-2 sm:p-4 ${place === "top" ? "top-0" : "bottom-0"} ${place === "hidden" ? "invisible pointer-events-none" : ""}`}>
-          <div className="mx-auto flex max-w-3xl flex-row items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs shadow-xl sm:gap-3 sm:rounded-2xl sm:p-4 sm:text-sm">
+        <div ref={bar} role="dialog" aria-label="Cookie choices" className={`pointer-events-none fixed inset-x-0 z-50 p-2 sm:p-4 ${place === "top" ? "top-0" : "bottom-0"} ${place === "hidden" ? "invisible pointer-events-none" : ""}`}>
+          <div className="pointer-events-auto mx-auto flex max-w-3xl flex-row items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs shadow-xl sm:gap-3 sm:rounded-2xl sm:p-4 sm:text-sm">
             <p className="flex-1 text-[var(--muted)]">
               We'd like to use Google Analytics cookies to see which pages are useful. They're only set if you accept.{" "}
               <a href="/cookies" className="underline hover:text-[var(--fg)]">Cookie policy</a>
