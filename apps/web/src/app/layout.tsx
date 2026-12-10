@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL ?? "https://mewemarket.com"),
   title: { default: "MeweMarket: 100+ business apps in one workspace", template: "%s · MeweMarket" },
   description:
-    "Contacts and deals, invoicing, projects, inventory, HR, bookings and dozens more apps in one workspace. Over 100 business apps and free tools on one subscription.",
+    "Contacts and deals, invoicing, projects, inventory, HR, bookings and 100+ more business apps in one workspace, plus free tools. One subscription, free plan.",
   openGraph: { siteName: "MeweMarket", type: "website" },
 };
 
