@@ -1,4 +1,4 @@
-import { canonical } from "@/lib/canonical";
+import { canonical, SITE_ORIGIN } from "@/lib/canonical";
 import { CATEGORIES, getCategory, listCatalogApps, MIN_APPS_TO_INDEX_CATEGORY } from "@mewe/core";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -62,6 +62,12 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         </section>
       )}
       <div className="mx-auto max-w-6xl px-4 py-12"><CatalogBrowser apps={apps} active={slug} /></div>
+      {/* The category's live apps as an ItemList, so search engines see the page as a collection of app pages. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org", "@type": "CollectionPage", name: `${category.name} apps`, url: `${SITE_ORIGIN}/apps/category/${slug}`,
+        mainEntity: { "@type": "ItemList", numberOfItems: apps.length, itemListElement: apps.map((a, i) => ({
+          "@type": "ListItem", position: i + 1, name: a.name, url: `${SITE_ORIGIN}${a.tier === "tool" ? "/tools" : "/apps"}/${a.slug}` })) },
+      }).replace(/</g, "\\u003c") }} />
     </>
   );
 }
