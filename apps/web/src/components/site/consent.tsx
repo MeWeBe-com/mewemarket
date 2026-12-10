@@ -97,6 +97,7 @@ export function ConsentAndAnalytics() {
   const [choice, setChoice] = useState<Choice>(null);
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState<"bottom" | "top" | "hidden">("bottom");
+  const [headerBottom, setHeaderBottom] = useState(0);
   const bar = useRef<HTMLDivElement>(null);
   const showBanner = open && BANNER_PAGES.test(pathname);
 
@@ -109,9 +110,12 @@ export function ConsentAndAnalytics() {
       frame = 0;
       const h = bar.current?.getBoundingClientRect().height ?? 0;
       if (!h) return;
+      // At the top it sits just below the sticky site header, never over it (founder check, 10 Dec).
+      const hb = Math.max(0, Math.round(document.querySelector("body > div header, header")?.getBoundingClientRect().bottom ?? 0));
+      setHeaderBottom(hb);
       const ctas = [...document.querySelectorAll(MAIN_CTA)].map((el) => el.getBoundingClientRect());
       const bottomBusy = ctas.some((r) => overlaps(r, innerHeight - h, innerHeight));
-      const topBusy = ctas.some((r) => overlaps(r, 0, h));
+      const topBusy = ctas.some((r) => overlaps(r, hb, hb + h));
       // Both edges busy (e.g. a row of plan buttons near the top and another button near the bottom): step aside
       // until a scroll frees one of them, rather than cover a button.
       setPlace(!bottomBusy ? "bottom" : !topBusy ? "top" : "hidden");
@@ -176,8 +180,9 @@ export function ConsentAndAnalytics() {
         </>
       )}
       {showBanner && (
-        <div ref={bar} role="dialog" aria-label="Cookie choices" className={`fixed inset-x-0 z-50 p-2 sm:p-4 ${place === "top" ? "top-0" : "bottom-0"} ${place === "hidden" ? "invisible pointer-events-none" : ""}`}>
-          <div className="mx-auto flex max-w-3xl flex-row items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs shadow-xl sm:gap-3 sm:rounded-2xl sm:p-4 sm:text-sm">
+        <div ref={bar} role="dialog" aria-label="Cookie choices" style={place === "top" ? { top: headerBottom } : undefined}
+          className={`pointer-events-none fixed inset-x-0 z-50 p-2 sm:p-4 ${place === "top" ? "" : "bottom-0"} ${place === "hidden" ? "invisible" : ""}`}>
+          <div className="pointer-events-auto mx-auto flex max-w-3xl flex-row items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs shadow-xl sm:gap-3 sm:rounded-2xl sm:p-4 sm:text-sm">
             <p className="flex-1 text-[var(--muted)]">
               We'd like to use Google Analytics cookies to see which pages are useful. They're only set if you accept.{" "}
               <a href="/cookies" className="underline hover:text-[var(--fg)]">Cookie policy</a>

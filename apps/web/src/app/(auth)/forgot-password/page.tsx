@@ -23,7 +23,7 @@ export default function ForgotPasswordPage() {
       {sent ? (
         <Alert tone="success">If an account exists for that email, a reset link is on its way.</Alert>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form onSubmit={onSubmit} method="post" className="space-y-4">
           <Field label="Email"><Input name="email" type="email" required autoFocus /></Field>
           <Button type="submit" className="w-full" disabled={pending}>Send reset link</Button>
         </form>

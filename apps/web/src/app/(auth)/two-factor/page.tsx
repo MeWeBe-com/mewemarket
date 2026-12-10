@@ -32,7 +32,7 @@ export default function TwoFactorPage() {
       <p className="mb-6 text-sm text-[var(--muted)]">
         {backup ? "Enter one of your backup codes." : "Enter the 6-digit code from your authenticator app."}
       </p>
-      <form onSubmit={onSubmit} className="space-y-4">
+      <form onSubmit={onSubmit} method="post" className="space-y-4">
         {error && <Alert>{error}</Alert>}
         <Field label={backup ? "Backup code" : "Code"}>
           <Input name="code" inputMode={backup ? "text" : "numeric"} autoComplete="one-time-code" required autoFocus />

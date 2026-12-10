@@ -630,4 +630,143 @@ export const APP_EXAMPLE: Record<string, AppExample> = {
       "Put sessions on the calendar with the topic and location and fill in the number of attendees afterwards; the sessions list adds up attendees.",
     ],
   },
+  "purchase-orders": {
+    title: "a week of ordering at a small joinery workshop",
+    intro: "A six-person joinery workshop raises an order for every timber and hardware purchase, gets it approved by the owner, and checks each supplier bill against the order before paying it.",
+    tables: [
+      {
+        entity: "supplier",
+        columns: ["name", "contact_name", "payment_terms"],
+        rows: [
+          { name: "Northgate Timber", contact_name: "Paul Ashby", payment_terms: "30 days" },
+          { name: "Brassline Hardware", contact_name: "Sana Malik", payment_terms: "14 days" },
+        ],
+      },
+      {
+        entity: "order",
+        columns: ["number", "supplier", "order_date", "expected_date", "status", "requested_by"],
+        rows: [
+          { number: "PO-1041", supplier: "Northgate Timber", order_date: "1 Dec 2026", expected_date: "4 Dec 2026", status: "Received", requested_by: "Lee" },
+          { number: "PO-1042", supplier: "Brassline Hardware", order_date: "3 Dec 2026", expected_date: "10 Dec 2026", status: "Sent", requested_by: "Amira" },
+          { number: "PO-1043", supplier: "Northgate Timber", order_date: "8 Dec 2026", expected_date: "15 Dec 2026", status: "Awaiting approval", requested_by: "Lee" },
+        ],
+      },
+      {
+        entity: "bill",
+        columns: ["bill_number", "order", "supplier", "due_date", "amount", "paid"],
+        rows: [
+          { bill_number: "NT-88213", order: "PO-1041", supplier: "Northgate Timber", due_date: "3 Jan 2027", amount: 1284.6, paid: false },
+        ],
+      },
+    ],
+    steps: [
+      "Add each supplier once, with a contact and their payment terms.",
+      "Raise an order with itemised lines and move it along the board: Draft, Awaiting approval, Approved, Sent, Part received, Received or Cancelled.",
+      "Expected delivery dates show on a calendar, so you can see what should arrive this week.",
+      "Record each supplier bill against its order; bill due dates show on a calendar and the bills list adds up the amounts.",
+    ],
+  },
+  grants: {
+    title: "a small community charity's funding year",
+    intro: "A community charity with two part-time staff keeps its funders and applications in one place, watches the deadlines, and records how each award is spent so the end-of-grant report is easy to write.",
+    tables: [
+      {
+        entity: "funder",
+        columns: ["name", "type", "contact_name"],
+        rows: [
+          { name: "Riverside Community Foundation", type: "Foundation", contact_name: "Grants team" },
+          { name: "Westbrook Borough Council", type: "Local council", contact_name: "Community fund officer" },
+        ],
+      },
+      {
+        entity: "application",
+        columns: ["title", "funder", "deadline", "amount_requested", "amount_awarded", "status", "report_due"],
+        rows: [
+          { title: "Youth cooking club 2027", funder: "Riverside Community Foundation", deadline: "15 Jan 2027", amount_requested: 8500, amount_awarded: 0, status: "Writing", report_due: "" },
+          { title: "Warm space winter sessions", funder: "Westbrook Borough Council", deadline: "1 Oct 2026", amount_requested: 3000, amount_awarded: 2500, status: "Awarded", report_due: "31 Mar 2027" },
+        ],
+      },
+      {
+        entity: "grant_spend",
+        columns: ["description", "application", "date", "amount", "budget_category"],
+        rows: [
+          { description: "Hall hire, November", application: "Warm space winter sessions", date: "30 Nov 2026", amount: 420, budget_category: "Venue" },
+          { description: "Tea, soup and bread", application: "Warm space winter sessions", date: "2 Dec 2026", amount: 96.4, budget_category: "Refreshments" },
+        ],
+      },
+    ],
+    steps: [
+      "Add each funder once, with its type, website and contact.",
+      "Track every application on the board: Researching, Writing, Submitted, Awarded, Declined or Closed. Deadlines show on a calendar.",
+      "Note the amount requested and the amount awarded; the applications list adds up both.",
+      "Record each item of spending against its grant with a budget category and receipt reference, then export the list to CSV for the funder's report.",
+    ],
+  },
+  "pharmacy-stock": {
+    title: "stock and expiry dates at an independent pharmacy",
+    intro: "An independent pharmacy keeps every product with its reorder level, records each batch with its expiry date, and checks supplier deliveries in against the order.",
+    tables: [
+      {
+        entity: "product",
+        columns: ["name", "strength", "form", "pack_size", "reorder_level", "prescription_only"],
+        rows: [
+          { name: "Paracetamol", strength: "500 mg", form: "Tablet", pack_size: "32", reorder_level: 20, prescription_only: false },
+          { name: "Amoxicillin", strength: "250 mg/5 ml", form: "Liquid", pack_size: "100 ml", reorder_level: 6, prescription_only: true },
+          { name: "Hydrocortisone", strength: "1%", form: "Cream", pack_size: "15 g", reorder_level: 10, prescription_only: false },
+        ],
+      },
+      {
+        entity: "batch",
+        columns: ["batch_number", "product", "quantity", "expiry_date", "location", "status"],
+        rows: [
+          { batch_number: "PA2611", product: "Paracetamol", quantity: 48, expiry_date: "30 Nov 2028", location: "Shop floor", status: "In stock" },
+          { batch_number: "AX0417", product: "Amoxicillin", quantity: 4, expiry_date: "28 Feb 2027", location: "Dispensary", status: "Low" },
+          { batch_number: "HC1902", product: "Hydrocortisone", quantity: 12, expiry_date: "31 Jan 2027", location: "Shop floor", status: "In stock" },
+        ],
+      },
+      {
+        entity: "delivery",
+        columns: ["reference", "supplier", "date", "status"],
+        rows: [
+          { reference: "DEL-5530", supplier: "Wholesaler (main account)", date: "8 Dec 2026", status: "Checked" },
+          { reference: "DEL-5541", supplier: "Wholesaler (main account)", date: "10 Dec 2026", status: "Ordered" },
+        ],
+      },
+    ],
+    steps: [
+      "Add each product once with strength, form, pack size, reorder level and prices, and tick the ones that are prescription only.",
+      "Record each batch with its quantity, location and expiry date; expiry dates show on a calendar so short-dated stock is easy to spot.",
+      "Log supplier deliveries with itemised lines and move them along the board: Ordered, Received, Checked or Disputed.",
+      "Export the batch list to CSV for a stock check.",
+    ],
+  },
+  "delivery-routes": {
+    title: "a Friday of local deliveries for a bakery",
+    intro: "A bakery with two vans plans each driver's run the day before, puts the stops in order with each customer's time window, and marks every drop as it is made.",
+    tables: [
+      {
+        entity: "route",
+        columns: ["name", "date", "driver", "vehicle", "distance_km", "status"],
+        rows: [
+          { name: "North run", date: "Fri 11 Dec", driver: "Kofi", vehicle: "Van 1", distance_km: 38, status: "Out for delivery" },
+          { name: "Town centre", date: "Fri 11 Dec", driver: "Jess", vehicle: "Van 2", distance_km: 14, status: "Planned" },
+        ],
+      },
+      {
+        entity: "stop",
+        columns: ["customer", "route", "stop_order", "window_from", "window_to", "parcels", "status"],
+        rows: [
+          { customer: "Harbour Café", route: "North run", stop_order: 1, window_from: "06:30", window_to: "07:00", parcels: 3, status: "Delivered" },
+          { customer: "Mill Lane Deli", route: "North run", stop_order: 2, window_from: "07:00", window_to: "07:45", parcels: 2, status: "Pending" },
+          { customer: "Primary school kitchen", route: "Town centre", stop_order: 1, window_from: "08:00", window_to: "08:30", parcels: 4, status: "Pending" },
+        ],
+      },
+    ],
+    steps: [
+      "Create a route for each driver and day with the vehicle and distance; routes show on a calendar and on a board: Planned, Out for delivery, Completed.",
+      "Add the stops to each route with the address, phone number, time window and number of parcels, and number them in the order they will be driven.",
+      "Mark each stop Delivered, Failed or Rescheduled on the stops board as the driver works through the run.",
+      "The stops list adds up parcels and the routes list adds up distance.",
+    ],
+  },
 };
