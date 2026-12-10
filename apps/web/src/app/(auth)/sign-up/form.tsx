@@ -34,7 +34,7 @@ export function SignUpForm({ app, next, planQuery }: { app?: string; next?: stri
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} method="post" className="space-y-4">
       {error && <Alert>{error}</Alert>}
       <Field label="Full name"><Input name="name" autoComplete="name" required autoFocus /></Field>
       <Field label="Work email"><Input name="email" type="email" autoComplete="email" required /></Field>

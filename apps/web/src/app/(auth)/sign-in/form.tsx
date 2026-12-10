@@ -44,7 +44,7 @@ export function SignInForm() {
   if (sent) return <Alert tone="success">Check your inbox. We sent a sign-in link that expires in 5 minutes.</Alert>;
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} method="post" className="space-y-4">
       {error && <Alert>{error}</Alert>}
       {unverified && (
         <Alert tone="success">
