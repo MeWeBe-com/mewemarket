@@ -42,7 +42,7 @@ export function CreateWorkspaceForm({ app, planQuery }: { app?: string; planQuer
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
+    <form method="post" onSubmit={onSubmit} className="space-y-5">
       {error && <Alert>{error}</Alert>}
       <div className="surface flex items-center gap-3 p-3" aria-hidden>
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-lg font-bold text-white shadow-sm">{(name.trim()[0] ?? "?").toUpperCase()}</span>
