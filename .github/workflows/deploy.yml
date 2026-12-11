@@ -393,8 +393,17 @@ jobs:
           rc=$?; cd "$APP_DIR"
           if [ "$MODE" = apply ] && [ $rc -eq 0 ]; then
             set -a; . ./.env; set +a
-            pm2 reload web --update-env >/dev/null 2>&1 && echo "web reloaded"
-            pm2 describe worker >/dev/null 2>&1 && pm2 reload worker --update-env >/dev/null 2>&1 && echo "worker reloaded"
+            # pm2 reload --update-env adds variables but never drops removed ones, so start the apps afresh
+            # from a shell without the old sender settings (a few seconds of downtime).
+            # Keep the port web runs on now (the one nginx proxies to).
+            WEB_PORT=$(pm2 jlist 2>/dev/null | python3 -c 'import json,sys,re; a=[" ".join(p["pm2_env"].get("args") or []) if isinstance(p["pm2_env"].get("args"),list) else str(p["pm2_env"].get("args") or "") for p in json.load(sys.stdin) if p["name"]=="web"]; m=[re.search(r"-p\s*(\d+)",x) for x in a]; print(next((x.group(1) for x in m if x),""))')
+            [ -n "$WEB_PORT" ] || { echo "::error::could not read the web port; apps not restarted (the .env change is saved)"; exit 1; }
+            export WEB_PORT; echo "web port: $WEB_PORT"
+            pm2 delete web worker >/dev/null 2>&1
+            env -u SMTP_HOST -u SMTP_PORT -u SMTP_USER -u EMAIL_FROM -u EMAIL_REPLY_TO pm2 start ecosystem.config.cjs --update-env >/dev/null && pm2 save >/dev/null 2>&1; echo "web and worker restarted"
+            sleep 5; echo "== Mail settings in the running processes (should be empty):"
+            pm2 jlist 2>/dev/null | python3 -c 'import json,sys; [print("  ", p["name"], p["pm2_env"].get("status"), {k: p["pm2_env"].get(k) for k in ("SMTP_HOST","SMTP_USER","EMAIL_FROM") if p["pm2_env"].get(k)}) for p in json.load(sys.stdin) if p["name"] in ("web","worker")]'
+
             echo "== Mail lines now:"; grep -nE '^\s*(export\s+)?(SMTP_|EMAIL_FROM|EMAIL_REPLY_TO|MAIL_|RESEND|IONOS|GMAIL)' .env | sed -E 's/(SMTP_PASS=).*/\1(hidden)/'
           fi
           exit $rc
