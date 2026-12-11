@@ -769,4 +769,137 @@ export const APP_EXAMPLE: Record<string, AppExample> = {
       "The stops list adds up parcels and the routes list adds up distance.",
     ],
   },
+  "affiliate-partners": {
+    title: "a month of referral partners for a small online shop",
+    intro: "A two-person online shop pays bookkeepers and bloggers a commission for the customers they send. It keeps the partners, the sales they referred and the monthly payouts in one place.",
+    tables: [
+      {
+        entity: "partner",
+        columns: ["name", "referral_code", "commission_rate", "status"],
+        rows: [
+          { name: "Hollybank Bookkeeping", referral_code: "HOLLY10", commission_rate: "10%", status: "Active" },
+          { name: "The Thrifty Kitchen blog", referral_code: "THRIFTY", commission_rate: "8%", status: "Approved" },
+          { name: "Sam Okafor", referral_code: "SAMO", commission_rate: "10%", status: "Applied" },
+        ],
+      },
+      {
+        entity: "referral",
+        columns: ["customer", "partner", "date", "order_value", "commission", "status"],
+        rows: [
+          { customer: "Order 1042", partner: "Hollybank Bookkeeping", date: "2 Dec", order_value: 180, commission: 18, status: "Confirmed" },
+          { customer: "Order 1057", partner: "The Thrifty Kitchen blog", date: "5 Dec", order_value: 64, commission: 5.12, status: "Pending" },
+          { customer: "Order 1061", partner: "Hollybank Bookkeeping", date: "8 Dec", order_value: 95, commission: 9.5, status: "Confirmed" },
+        ],
+      },
+      {
+        entity: "payout",
+        columns: ["partner", "date", "amount", "period"],
+        rows: [
+          { partner: "Hollybank Bookkeeping", date: "1 Dec", amount: 41.5, period: "November" },
+        ],
+      },
+    ],
+    steps: [
+      "Add each partner with their referral code and commission rate, and move them along the board: Applied, Approved, Active, Paused or Ended.",
+      "Record each referred sale with its order value and commission, and mark it Pending, Confirmed or Rejected.",
+      "The referrals list adds up order value and commission, so you can see what each partner has earned.",
+      "Record each payout with the period it covers; the payouts list adds up what has been paid.",
+    ],
+  },
+  "utility-meters": {
+    title: "a quarter of meter readings for a small landlord",
+    intro: "A landlord with three flats in one building logs the gas, electricity and water readings each quarter and records each bill, noting which ones are recharged to the tenant.",
+    tables: [
+      {
+        entity: "meter",
+        columns: ["serial_number", "property", "utility", "location"],
+        rows: [
+          { serial_number: "E12K 004417", property: "Flat 1, Mill Lane", utility: "Electricity", location: "Hall cupboard" },
+          { serial_number: "G4 88213", property: "Flat 1, Mill Lane", utility: "Gas", location: "Outside box" },
+          { serial_number: "W 551902", property: "Mill Lane (whole building)", utility: "Water", location: "Pavement" },
+        ],
+      },
+      {
+        entity: "reading",
+        columns: ["meter", "date", "value", "usage", "type"],
+        rows: [
+          { meter: "E12K 004417", date: "1 Dec", value: 18452, usage: 612, type: "Actual" },
+          { meter: "G4 88213", date: "1 Dec", value: 7310, usage: 140, type: "Actual" },
+          { meter: "W 551902", date: "1 Dec", value: 2296, usage: 38, type: "Estimated" },
+        ],
+      },
+      {
+        entity: "utility_bill",
+        columns: ["reference", "meter", "period_to", "amount", "paid", "recharged_to_tenant"],
+        rows: [
+          { reference: "ELEC-Q3", meter: "E12K 004417", period_to: "30 Nov", amount: 171.36, paid: true, recharged_to_tenant: true },
+          { reference: "GAS-Q3", meter: "G4 88213", period_to: "30 Nov", amount: 98.4, paid: false, recharged_to_tenant: true },
+        ],
+      },
+    ],
+    steps: [
+      "Add each meter once, with its serial number, the property it serves and the utility.",
+      "Log each reading by date and mark it Actual or Estimated; reading dates show on a calendar.",
+      "Record each bill against its meter, with the period, amount, whether it is paid and whether it is recharged to the tenant.",
+      "The readings list adds up usage and the bills list adds up amounts; export either to CSV for your accountant.",
+    ],
+  },
+  "social-media-calendar": {
+    title: "a December of posts for a local bakery",
+    intro: "A bakery owner and one part-time helper plan the month's posts around a few themes, move each post from idea to published, and note how it did.",
+    tables: [
+      {
+        entity: "theme",
+        columns: ["name", "hashtags"],
+        rows: [
+          { name: "Behind the counter", hashtags: "#bakery #shoplocal" },
+          { name: "Christmas orders", hashtags: "#christmasbaking" },
+        ],
+      },
+      {
+        entity: "post",
+        columns: ["title", "channel", "publish_at", "theme", "status", "likes", "shares"],
+        rows: [
+          { title: "6 a.m. sourdough shaping", channel: "Instagram", publish_at: "Tue 2 Dec, 07:30", theme: "Behind the counter", status: "Published", likes: 148, shares: 9 },
+          { title: "Mince pie pre-orders open", channel: "Facebook", publish_at: "Fri 5 Dec, 12:00", theme: "Christmas orders", status: "Scheduled" },
+          { title: "Stollen in 30 seconds", channel: "TikTok", publish_at: "Mon 8 Dec, 18:00", theme: "Christmas orders", status: "Drafting" },
+        ],
+      },
+    ],
+    steps: [
+      "Set up a few content themes with their hashtags, so every post fits a plan.",
+      "Add each post with its channel, time and caption; posts show on a calendar by publish time.",
+      "Move posts along the board: Idea, Drafting, Approved, Scheduled and Published.",
+      "Type in likes, shares and comments after a post goes out; the posts list adds them up. MeweMarket plans posts; it does not publish them for you.",
+    ],
+  },
+  "content-calendar": {
+    title: "a month of blog posts and newsletters for a small agency",
+    intro: "A small marketing agency plans its own articles, videos and newsletter with one in-house writer and a freelancer, and tracks each piece from idea to published.",
+    tables: [
+      {
+        entity: "author",
+        columns: ["name", "role", "rate_per_piece"],
+        rows: [
+          { name: "Leah Morgan", role: "Writer" },
+          { name: "Dev Patel", role: "Freelancer", rate_per_piece: 120 },
+        ],
+      },
+      {
+        entity: "piece",
+        columns: ["title", "format", "author", "target_keyword", "word_count", "publish_date", "status"],
+        rows: [
+          { title: "How to brief a designer", format: "Blog post", author: "Leah Morgan", target_keyword: "how to write a design brief", word_count: 1400, publish_date: "3 Dec", status: "Published" },
+          { title: "December newsletter", format: "Newsletter", author: "Leah Morgan", target_keyword: "", word_count: 600, publish_date: "10 Dec", status: "Editing" },
+          { title: "Local SEO checklist", format: "Guide", author: "Dev Patel", target_keyword: "local seo checklist", word_count: 2200, publish_date: "17 Dec", status: "Writing" },
+        ],
+      },
+    ],
+    steps: [
+      "Add your writers and editors, with a rate for freelancers.",
+      "Add each piece with its format, author, target keyword and due and publish dates; publish dates show on a calendar.",
+      "Move each piece along the board: Idea, Briefed, Writing, Editing, Scheduled and Published.",
+      "The pieces list adds up word count, so you can see how much is being written each month.",
+    ],
+  },
 };

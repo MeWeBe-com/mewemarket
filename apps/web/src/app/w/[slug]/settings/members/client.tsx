@@ -31,7 +31,7 @@ export function InviteForm({ workspaceId }: { workspaceId: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3">
+    <form method="post" onSubmit={onSubmit} className="space-y-3">
       {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
       <div className="flex flex-col gap-2 sm:flex-row">
         <Input name="email" type="email" placeholder="colleague@company.com" required />
