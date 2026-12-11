@@ -29,6 +29,7 @@ on:
           - deploy             # deploy the selected branch now
           - status             # services, health, disk, recent logs
           - mail-test          # send one fixed-wording test email with the app's SMTP settings to <arg> (an email address)
+          - mail-env           # <arg> check: list mail lines in .env (no secrets printed), test which saved password logs in to Gmail SMTP; apply: keep only SMTP_PASS=<that password>, remove every other sender line, reload
           - inspect            # read-only: deploy folder, site folders, backup script and cron
           - capabilities       # read-only: what the server offers for running the hosted apps without Docker
           - backup-install     # install infra/backup-db.sh next to the app folder and run one test dump
@@ -325,14 +326,78 @@ jobs:
           set +e
           cd "$APP_DIR" && set -a && . ./.env && set +a
           cd apps/web && timeout 60 node -e '
-            const port = +(process.env.SMTP_PORT || 587);
-            const t = require("nodemailer").createTransport({ host: process.env.SMTP_HOST, port, secure: port === 465,
-              auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined });
-            const from = process.env.EMAIL_FROM || "MeweMarket <hello@mewemarket.com>";
-            t.sendMail({ from, to: process.env.TO, subject: "MeweMarket mail test",
+            // Same fixed sender as apps/web/src/lib/email.ts.
+            const t = require("nodemailer").createTransport({ host: "smtp.gmail.com", port: 587, secure: false, requireTLS: true,
+              auth: { user: "mewebe.com@gmail.com", pass: process.env.SMTP_PASS } });
+            const from = "MeweMarket <mewebe.com@gmail.com>", replyTo = "hello@mewemarket.com";
+            t.sendMail({ from, replyTo, to: process.env.TO, subject: "MeweMarket mail test",
               text: "This is a test email from MeweMarket. No action is needed." })
-              .then((i) => console.log("SENT via", process.env.SMTP_HOST, "from", from, "| server replied:", i.response, "| id", i.messageId))
+              .then((i) => console.log("SENT via smtp.gmail.com from", from, "reply-to", replyTo, "| server replied:", i.response, "| id", i.messageId))
               .catch((e) => console.log("SEND FAILED:", e.code || "", (e.message || "").slice(0, 300)));' 2>&1
+          SH
+
+      - name: Mail settings in .env (check / apply)
+        if: steps.ready.outputs.ok == 'true' && env.TASK == 'mail-env'
+        env:
+          ARG: ${{ github.event.inputs.arg }}
+        run: |
+          [[ "$ARG" == check || "$ARG" == apply ]] || { echo "::error::arg must be check or apply"; exit 1; }
+          ssh production "APP_DIR='$APP_DIR' MODE='$ARG' bash -s" <<'SH'
+          set +e
+          cd "$APP_DIR" || exit 1
+          # Never prints a secret value: only key names, non-secret values (host/port/user/from/inbox) and lengths.
+          cd apps/web && timeout 120 node - <<'JS'
+          const fs = require("fs"), path = require("path"), nodemailer = require("nodemailer");
+          const root = path.resolve("../.."), mode = process.env.MODE;
+          const files = [".env", "apps/web/.env", "apps/web/.env.local", "apps/web/.env.production", "apps/web/.env.production.local", "apps/worker/.env"]
+            .map((f) => path.join(root, f)).filter((f) => fs.existsSync(f));
+          const MAILISH = /^(SMTP_|EMAIL_FROM|EMAIL_REPLY_TO|MAIL_|RESEND|IONOS|GMAIL|HESTIA_MAIL|POSTMARK)/i;
+          const SECRET = /(PASS|PASSWORD|KEY|TOKEN|SECRET)/i;
+          const parse = (line) => { const m = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/); if (!m) return null;
+            let v = m[2].trim(); if (/^(['"]).*\1$/.test(v)) v = v.slice(1, -1); else v = v.replace(/\s+#.*$/, ""); return { k: m[1], v }; };
+          const found = [];
+          for (const f of files) for (const [i, line] of fs.readFileSync(f, "utf8").split("\n").entries()) {
+            const e = parse(line); if (e && (MAILISH.test(e.k) || e.k === "CONTACT_INBOX")) found.push({ f: path.relative(root, f), n: i + 1, ...e }); }
+          console.log("== Mail lines in .env files");
+          for (const e of found) console.log(`  ${e.f}:${e.n} ${e.k} = ${SECRET.test(e.k) ? `(hidden, ${e.v.length} chars)` : e.v}`);
+          if (!found.length) console.log("  none");
+          // Only values shaped like a Google app password (16 letters, optionally in groups of 4) are sent to Gmail,
+          // so no other service's password is ever tried there.
+          const cands = found.filter((e) => SECRET.test(e.k) && /^[a-z]{4} ?[a-z]{4} ?[a-z]{4} ?[a-z]{4}$/i.test(e.v));
+          const test = (pass) => nodemailer.createTransport({ host: "smtp.gmail.com", port: 587, secure: false, requireTLS: true,
+            auth: { user: "mewebe.com@gmail.com", pass } }).verify().then(() => "OK", (e) => `FAILED ${e.code || ""} ${(e.response || e.message || "").slice(0, 120)}`);
+          (async () => {
+            console.log("== Gmail SMTP login test (smtp.gmail.com:587 as mewebe.com@gmail.com; sends nothing)");
+            let good = null;
+            for (const c of cands) { const r = await test(c.v); console.log(`  ${c.f}:${c.n} ${c.k}: ${r}`); if (r === "OK" && !good) good = c; }
+            if (!cands.length) console.log("  no saved password to test");
+            console.log(good ? `RESULT: Gmail app password found in ${good.f} ${good.k}` : "RESULT: no saved password logs in to Gmail SMTP");
+            if (mode !== "apply") return;
+            if (!good) { console.log("NOT APPLIED: nothing changed."); process.exitCode = 1; return; }
+            const removed = [];
+            for (const f of files) {
+              const rel = path.relative(root, f), st = fs.statSync(f);
+              const keep = fs.readFileSync(f, "utf8").split("\n").filter((line) => {
+                const e = parse(line); if (e && MAILISH.test(e.k)) { removed.push(`${rel} ${e.k}`); return false; } return true; });
+              if (rel === ".env") { while (keep.length && keep[keep.length - 1] === "") keep.pop();
+                keep.push("", "# Gmail app password for mewebe.com@gmail.com (smtp.gmail.com:587). Sender is fixed in apps/web/src/lib/email.ts.",
+                  `SMTP_PASS='${good.v.replace(/'/g, "")}'`, ""); }
+              const tmp = f + ".tmp-mail"; fs.writeFileSync(tmp, keep.join("\n"), { mode: st.mode & 0o777 });
+              try { fs.chownSync(tmp, st.uid, st.gid); } catch {}
+              fs.renameSync(tmp, f);
+            }
+            console.log("== Removed lines (key names):"); for (const r of removed) console.log("  " + r);
+            console.log("== Written to .env: SMTP_PASS (the password that passed the Gmail login test)");
+          })();
+          JS
+          rc=$?; cd "$APP_DIR"
+          if [ "$MODE" = apply ] && [ $rc -eq 0 ]; then
+            set -a; . ./.env; set +a
+            pm2 reload web --update-env >/dev/null 2>&1 && echo "web reloaded"
+            pm2 describe worker >/dev/null 2>&1 && pm2 reload worker --update-env >/dev/null 2>&1 && echo "worker reloaded"
+            echo "== Mail lines now:"; grep -nE '^\s*(export\s+)?(SMTP_|EMAIL_FROM|EMAIL_REPLY_TO|MAIL_|RESEND|IONOS|GMAIL)' .env | sed -E 's/(SMTP_PASS=).*/\1(hidden)/'
+          fi
+          exit $rc
           SH
 
       - name: Status
@@ -357,9 +422,9 @@ jobs:
           echo "== Recent mail log lines"; grep -hiE 'smtp|mail|EAUTH|535' ~/.pm2/logs/web-*.log ~/.pm2/logs/worker-*.log 2>/dev/null | tail -15
           echo "== SMTP login test (same settings as the app; sends nothing)"
           (cd apps/web && timeout 30 node -e '
-            const t = require("nodemailer").createTransport({ host: process.env.SMTP_HOST, port: +(process.env.SMTP_PORT || 587),
-              secure: +(process.env.SMTP_PORT || 587) === 465, auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined });
-            t.verify().then(() => console.log("SMTP login OK:", process.env.SMTP_HOST, process.env.SMTP_USER))
+            const t = require("nodemailer").createTransport({ host: "smtp.gmail.com", port: 587, secure: false, requireTLS: true,
+              auth: { user: "mewebe.com@gmail.com", pass: process.env.SMTP_PASS } });
+            t.verify().then(() => console.log("SMTP login OK: smtp.gmail.com mewebe.com@gmail.com"))
               .catch((e) => console.log("SMTP login FAILED:", e.code || "", (e.message || "").slice(0, 300)));' 2>&1 | grep -v "^$") || echo "SMTP test did not run"
           echo "== nginx upstream for mewemarket.com (Hestia user configs)"
           grep -rhsE 'proxy_pass|listen|server_name' "$HOME"/conf/web/mewemarket.com/*.conf "$HOME"/conf/web/mewemarket.com/*nginx* /home/*/conf/web/mewemarket.com/* 2>/dev/null | sort -u | head -20
