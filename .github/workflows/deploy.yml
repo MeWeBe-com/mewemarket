@@ -29,6 +29,7 @@ on:
           - deploy             # deploy the selected branch now
           - status             # services, health, disk, recent logs
           - mail-test          # send one fixed-wording test email with the app's SMTP settings to <arg> (an email address)
+          - contact-inbox      # set CONTACT_INBOX (where contact-form messages go) to <arg>, an address on mewemarket.com, in every .env that has it; restart
           - mail-env           # <arg> check: list mail lines in .env (no secrets printed), test which saved password logs in to Gmail SMTP; apply: keep only SMTP_PASS=<that password>, remove every other sender line, reload
           - inspect            # read-only: deploy folder, site folders, backup script and cron
           - capabilities       # read-only: what the server offers for running the hosted apps without Docker
@@ -334,6 +335,31 @@ jobs:
               text: "This is a test email from MeweMarket. No action is needed." })
               .then((i) => console.log("SENT via smtp.gmail.com from", from, "reply-to", replyTo, "| server replied:", i.response, "| id", i.messageId))
               .catch((e) => console.log("SEND FAILED:", e.code || "", (e.message || "").slice(0, 300)));' 2>&1
+          SH
+
+      - name: Contact inbox
+        if: steps.ready.outputs.ok == 'true' && env.TASK == 'contact-inbox'
+        env:
+          ARG: ${{ github.event.inputs.arg }}
+        run: |
+          # Only an address on our own domain (received by Cloudflare Email Routing).
+          [[ "$ARG" =~ ^[a-z0-9._+-]+@mewemarket\.com$ ]] || { echo "::error::arg must be an @mewemarket.com address"; exit 1; }
+          ssh production "APP_DIR='$APP_DIR' TO='$ARG' bash -s" <<'SH'
+          set +e
+          cd "$APP_DIR" || exit 1
+          changed=0
+          for f in .env apps/web/.env apps/web/.env.local apps/web/.env.production apps/web/.env.production.local; do
+            [ -f "$f" ] || continue
+            if grep -qE '^\s*(export\s+)?CONTACT_INBOX=' "$f"; then
+              sed -i -E "s|^\s*(export\s+)?CONTACT_INBOX=.*|CONTACT_INBOX=$TO|" "$f"; echo "$f: CONTACT_INBOX set"; changed=1
+            fi
+          done
+          [ $changed = 1 ] || { printf '\nCONTACT_INBOX=%s\n' "$TO" >> .env; echo ".env: CONTACT_INBOX added"; }
+          WEB_PORT=$(pm2 jlist 2>/dev/null | python3 -c 'import json,sys,re; a=[" ".join(p["pm2_env"].get("args") or []) if isinstance(p["pm2_env"].get("args"),list) else str(p["pm2_env"].get("args") or "") for p in json.load(sys.stdin) if p["name"]=="web"]; m=[re.search(r"-p\s*(\d+)",x) for x in a]; print(next((x.group(1) for x in m if x),""))')
+          [ -n "$WEB_PORT" ] || { echo "::error::could not read the web port; saved, not restarted"; exit 1; }
+          export WEB_PORT; set -a; . ./.env; set +a
+          pm2 reload ecosystem.config.cjs --update-env >/dev/null && echo "apps reloaded on port $WEB_PORT"
+          echo "== CONTACT_INBOX now:"; grep -nE '^CONTACT_INBOX=' .env apps/web/.env* 2>/dev/null
           SH
 
       - name: Mail settings in .env (check / apply)
