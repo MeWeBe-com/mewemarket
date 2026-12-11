@@ -1,16 +1,23 @@
 import nodemailer from "nodemailer";
 
-// SMTP mailbox for the domain. Port 465 uses TLS from the start; other ports (587) upgrade with STARTTLS.
-const port = Number(process.env.SMTP_PORT || 587);
-const transport = process.env.SMTP_HOST
+// Founder rule (11 Dec 2026): every site email goes out from one Gmail account over Gmail SMTP, and replies go to
+// hello@mewemarket.com (received by Cloudflare Email Routing, never a sending mailbox). Host, sender and reply
+// address are fixed here on purpose so no other sender can be configured; only the app password comes from .env.
+export const MAIL_HOST = "smtp.gmail.com";
+export const MAIL_PORT = 587; // STARTTLS
+export const MAIL_USER = "mewebe.com@gmail.com";
+export const MAIL_FROM = "MeweMarket <mewebe.com@gmail.com>";
+export const MAIL_REPLY_TO = "hello@mewemarket.com";
+
+const transport = process.env.SMTP_PASS
   ? nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port,
-      secure: port === 465,
-      auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+      host: MAIL_HOST,
+      port: MAIL_PORT,
+      secure: false,
+      requireTLS: true,
+      auth: { user: MAIL_USER, pass: process.env.SMTP_PASS },
     })
   : null;
-const from = process.env.EMAIL_FROM ?? "MeweMarket <hello@mewemarket.com>";
 
 /**
  * All fields are PLAIN TEXT: render() HTML-escapes every one of them (heading, body, button label and URL),
@@ -37,7 +44,7 @@ function render({ heading, body, cta }: Mail) {
   </div>`;
 }
 
-// Without SMTP settings (local dev) mail is logged instead of sent.
+// Without SMTP_PASS (local dev) mail is logged instead of sent.
 export async function sendMail(mail: Mail) {
   if (!transport) {
     console.log(`[mail] to=${mail.to} subject="${mail.subject}" ${mail.cta?.url ?? ""}`);
@@ -46,5 +53,5 @@ export async function sendMail(mail: Mail) {
   const text = `${mail.heading}\n\n${mail.body}${mail.cta && safeUrl(mail.cta.url) ? `\n\n${mail.cta.label}: ${mail.cta.url}` : ""}`;
   // Subjects are one line: drop any line breaks a value might carry.
   const subject = mail.subject.replace(/[\r\n]+/g, " ").slice(0, 200);
-  await transport.sendMail({ from, to: mail.to, subject, html: render(mail), text });
+  await transport.sendMail({ from: MAIL_FROM, replyTo: MAIL_REPLY_TO, to: mail.to, subject, html: render(mail), text });
 }

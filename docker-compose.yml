@@ -178,11 +178,12 @@ services:
       ENABLE_RACK_ATTACK_WIDGET_API: "true"
       RACK_ATTACK_LIMIT: "600" # requests per IP per minute (default 3000)
       ACTIVE_STORAGE_SERVICE: local
-      SMTP_ADDRESS: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USERNAME: ${SMTP_USER:-}
+      # Same single sender as the site (Gmail SMTP, see apps/web/src/lib/email.ts); only the app password is in .env.
+      SMTP_ADDRESS: smtp.gmail.com
+      SMTP_PORT: "587"
+      SMTP_USERNAME: mewebe.com@gmail.com
       SMTP_PASSWORD: ${SMTP_PASS:-}
-      MAILER_SENDER_EMAIL: ${EMAIL_FROM:-}
+      MAILER_SENDER_EMAIL: "MeweMarket <mewebe.com@gmail.com>"
     ports: ["127.0.0.1:3240:3000"]
     volumes: [chatwootdata:/app/storage]
     depends_on:
@@ -326,12 +327,12 @@ services:
       NEXT_PRIVATE_SIGNING_PASSPHRASE: ${DOCUMENSO_SIGNING_PASSPHRASE}
       NEXT_PUBLIC_UPLOAD_TRANSPORT: database
       NEXT_PRIVATE_SMTP_TRANSPORT: smtp-auth
-      NEXT_PRIVATE_SMTP_HOST: ${SMTP_HOST:-}
-      NEXT_PRIVATE_SMTP_PORT: ${SMTP_PORT:-587}
-      NEXT_PRIVATE_SMTP_USERNAME: ${SMTP_USER:-}
+      NEXT_PRIVATE_SMTP_HOST: smtp.gmail.com
+      NEXT_PRIVATE_SMTP_PORT: "587"
+      NEXT_PRIVATE_SMTP_USERNAME: mewebe.com@gmail.com
       NEXT_PRIVATE_SMTP_PASSWORD: ${SMTP_PASS:-}
       NEXT_PRIVATE_SMTP_FROM_NAME: MeweMarket E-Signatures
-      NEXT_PRIVATE_SMTP_FROM_ADDRESS: ${EMAIL_FROM:-}
+      NEXT_PRIVATE_SMTP_FROM_ADDRESS: mewebe.com@gmail.com
       NEXT_PRIVATE_JOBS_PROVIDER: local
       DOCUMENSO_DISABLE_TELEMETRY: "true"
       # Only infra/hosted-setup.sh turns this off, briefly, to create the platform account.
