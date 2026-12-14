@@ -902,4 +902,42 @@ export const APP_EXAMPLE: Record<string, AppExample> = {
       "The pieces list adds up word count, so you can see how much is being written each month.",
     ],
   },
+  "exam-scheduler": {
+    title: "a week of January mock exams at a small secondary school",
+    intro: "An exams officer at a school of about 400 pupils plans one week of mock exams: which paper sits when and where, who invigilates, and which candidates have extra time.",
+    tables: [
+      {
+        entity: "room",
+        columns: ["name", "seats", "building"],
+        rows: [
+          { name: "Sports hall", seats: 120, building: "Main site" },
+          { name: "Room 14", seats: 24, building: "Science block" },
+        ],
+      },
+      {
+        entity: "exam",
+        columns: ["paper", "subject", "when", "duration_minutes", "room", "invigilator", "status"],
+        rows: [
+          { paper: "Maths Paper 1 (mock)", subject: "Maths", when: "Mon 12 Jan, 09:00", duration_minutes: 90, room: "Sports hall", invigilator: "Mr Okafor", status: "Confirmed" },
+          { paper: "English Language Paper 1 (mock)", subject: "English", when: "Tue 13 Jan, 09:00", duration_minutes: 105, room: "Sports hall", invigilator: "Ms Byrne", status: "Confirmed" },
+          { paper: "Biology Paper 1 (mock)", subject: "Science", when: "Wed 14 Jan, 13:30", duration_minutes: 75, room: "Room 14", invigilator: "Mrs Shah", status: "Planned" },
+        ],
+      },
+      {
+        entity: "entry",
+        columns: ["candidate_name", "candidate_number", "exam", "extra_time", "attended"],
+        rows: [
+          { candidate_name: "Leo Grant", candidate_number: "4021", exam: "Maths Paper 1 (mock)", extra_time: true, attended: true },
+          { candidate_name: "Maya Osei", candidate_number: "4057", exam: "Maths Paper 1 (mock)", extra_time: false, attended: true },
+          { candidate_name: "Leo Grant", candidate_number: "4021", exam: "Biology Paper 1 (mock)", extra_time: true, attended: false },
+        ],
+      },
+    ],
+    steps: [
+      "Add your exam rooms with their seat counts; the rooms list adds up the seats you have.",
+      "Add each paper with its date and start time, length, room and invigilator; the papers show on a calendar.",
+      "Enter each candidate for their papers, ticking extra time and noting any access arrangements.",
+      "Move each paper along the board: Planned, Confirmed, Sat and Marked, and tick attendance on the day.",
+    ],
+  },
 };
