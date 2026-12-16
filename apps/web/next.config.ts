@@ -78,6 +78,8 @@ const config: NextConfig = {
       { source: "/integrations", destination: "/apps", permanent: true },
       { source: "/blog", destination: "/insights/", permanent: true },
       { source: "/ai", destination: "/", permanent: true },
+      // Crawlers ask for /favicon.ico without reading the page; point them at the SVG icon.
+      { source: "/favicon.ico", destination: "/icon.svg", permanent: false },
       { source: "/users/register", destination: "/sign-up", permanent: true },
       { source: "/users/ForgetPassword", destination: "/forgot-password", permanent: true },
       { source: "/users/Support", destination: "/contact", permanent: true },
