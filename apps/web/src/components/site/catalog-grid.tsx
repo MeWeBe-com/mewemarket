@@ -7,7 +7,7 @@ import { AppCard } from "./app-card";
 
 type Kind = "all" | "app" | "tool";
 
-/** Catalogue grid with instant search and a workspace-apps / free-tools filter (MM-P2-03). */
+/** Catalogue grid with instant search and a workspace-apps / tools filter (MM-P2-03). */
 export function CatalogGrid({ apps }: { apps: CatalogApp[] }) {
   const [q, setQ] = useState("");
   const [kind, setKind] = useState<Kind>("all");
@@ -35,7 +35,7 @@ export function CatalogGrid({ apps }: { apps: CatalogApp[] }) {
           <div role="group" aria-label="Show" className="flex gap-1 rounded-xl bg-[var(--bg-subtle)] p-1">
             {tab("all", "All", apps.length)}
             {tab("app", "Workspace apps", apps.filter((a) => a.tier === "app").length)}
-            {tab("tool", "Free tools", apps.filter((a) => a.tier === "tool").length)}
+            {tab("tool", "Tools", apps.filter((a) => a.tier === "tool").length)}
           </div>
         )}
       </div>
