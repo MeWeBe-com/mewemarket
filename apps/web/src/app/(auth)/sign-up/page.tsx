@@ -16,7 +16,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
       <h1 className="text-2xl font-bold">Create your account</h1>
       <p className="mb-6 mt-1 text-sm text-[var(--muted)]">
         {intent
-          ? `Start your 14-day ${intent.plan.name} trial. You add a card after creating your workspace; nothing is charged until the trial ends, and you can cancel before then.`
+          ? `Your workspace starts with a 14-day Business trial, no card needed. To keep the ${intent.plan.name} plan after it, add a card in the next step: nothing is charged until the trial ends, and you can cancel before then.`
           : plan === "supporter"
             ? "The $1 a month supporter plan isn't open yet, so nothing will be charged. You can create a free account now (it includes a 14-day Business trial, no card needed), and the supporter option will appear on your billing page when it opens."
             : "14-day Business trial. No card needed."}
