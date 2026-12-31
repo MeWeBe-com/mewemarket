@@ -57,6 +57,12 @@ export default async function ToolPage({ params }: Props) {
         <Card>
           <h2 className="text-lg font-bold">About this tool</h2>
           <p className="mt-3 leading-relaxed text-[var(--muted)]">{tool.description}</p>
+          {tool.slug === "invoice-generator" && (
+            <p className="mt-3 leading-relaxed text-[var(--muted)]">
+              Need a UAE or Oman VAT invoice in English and Arabic?{" "}
+              <a href="https://baytelmal.com/tools/vat-invoice-generator?from=mewemarket" className="font-medium text-accent hover:underline">Make one free</a>.
+            </p>
+          )}
         </Card>
         <Card>
           <h2 className="text-lg font-bold">Features</h2>
