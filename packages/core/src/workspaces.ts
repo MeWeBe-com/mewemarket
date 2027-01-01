@@ -5,10 +5,23 @@ import { PLANS, TRIAL_DAYS, TRIAL_PLAN_ID } from "./plans";
 
 export type Role = "owner" | "admin" | "member" | "guest";
 
-/** Called once when a workspace is created: starts the Business trial and grants its AI credits. */
+/**
+ * Called once when a workspace is created: starts the Business trial and grants its AI credits.
+ * The workspace is already saved by then, so if this fails it is removed again: no workspace is
+ * left without its trial, and the person can simply try the same address again.
+ */
 export async function startTrial(workspaceId: string) {
   const plan = PLANS.find((p) => p.id === TRIAL_PLAN_ID)!;
   const trialEndsAt = new Date(Date.now() + TRIAL_DAYS * 86_400_000);
+  try {
+    await grantTrial(workspaceId, plan, trialEndsAt);
+  } catch (err) {
+    await db.delete(schema.workspaces).where(eq(schema.workspaces.id, workspaceId)).catch(() => {});
+    throw err;
+  }
+}
+
+async function grantTrial(workspaceId: string, plan: (typeof PLANS)[number], trialEndsAt: Date) {
   await db.transaction(async (tx) => {
     await tx
       .insert(schema.subscriptions)
